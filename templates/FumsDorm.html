@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Fums Dorm - در حال اتصال...</title>
+    <style>
+        body {
+            background: linear-gradient(135deg, #0a0a0a, #1a0020);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            color: white;
+        }
+        .loader {
+            text-align: center;
+        }
+        h1 {
+            background: linear-gradient(45deg, #ff006e, #8338ec);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-size: 2em;
+            animation: pulse 1.5s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 3px solid rgba(131, 56, 236, 0.2);
+            border-top: 3px solid #8338ec;
+            border-radius: 50%;
+            margin: 20px auto;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="loader">
+        <div class="spinner"></div>
+        <h1>Fums Dorm</h1>
+        <p>در حال اتصال...</p>
+    </div>
+
+    <script>
+        // اینجا آی‌پی کامپیوتر خودت رو بذار
+        const SERVER_IP = '192.168.1.250';  // ← آی‌پی ثابت خودت رو بذار
+        const PORT = '5000';
+        
+        // تلاش برای اتصال
+        function tryConnect() {
+            const url = `http://${SERVER_IP}:${PORT}`;
+            
+            fetch(url, { mode: 'no-cors' })
+                .then(() => {
+                    window.location.href = url;
+                })
+                .catch(() => {
+                    document.querySelector('p').textContent = 'عدم اتصال به سرور... تلاش مجدد';
+                    setTimeout(tryConnect, 2000);
+                });
+        }
+        
+        // شروع تلاش
+        setTimeout(tryConnect, 1000);
+    </script>
+</body>
+</html>

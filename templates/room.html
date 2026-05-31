@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ room.name }} | Fums Dorm</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;700;900&display=swap');
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a0020 50%, #000010 100%);
+            font-family: 'Vazirmatn', sans-serif;
+            min-height: 100vh; color: white;
+            display: flex; justify-content: center; align-items: flex-start;
+            padding: 20px;
+        }
+        .room-container {
+            background: rgba(255,255,255,0.03); backdrop-filter: blur(20px);
+            border: 1px solid rgba(131,56,236,0.3); border-radius: 20px;
+            padding: 30px; width: 90%; max-width: 750px;
+            box-shadow: 0 0 30px rgba(131,56,236,0.2);
+            position: relative; margin-top: 20px;
+        }
+        .back-btn {
+            display: inline-block; margin-bottom: 20px;
+            color: #8338ec; text-decoration: none;
+            padding: 8px 16px; border-radius: 10px;
+            background: rgba(131,56,236,0.15); border: 1px solid rgba(131,56,236,0.3);
+        }
+        h1 { font-size: 2em; font-weight: 900; margin-bottom: 10px; text-align: center; }
+        .rep-text { text-align: center; color: #888; margin-bottom: 15px; }
+        .members { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 15px 0; }
+        .member {
+            background: rgba(131,56,236,0.1); border: 1px solid rgba(131,56,236,0.2);
+            border-radius: 15px; padding: 10px 20px; font-size: 0.9em;
+        }
+        .representative { border-color: #ff006e; background: rgba(255,0,110,0.1); color: #ff006e; }
+
+        .actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin: 25px 0; }
+        .action-btn {
+            padding: 10px 18px; border-radius: 12px;
+            background: linear-gradient(45deg, #8338ec, #ff006e);
+            color: white; text-decoration: none; font-weight: 700;
+            font-size: 0.9em; transition: all 0.3s; border: none; cursor: pointer;
+            font-family: 'Vazirmatn', sans-serif; white-space: nowrap;
+        }
+        .action-btn:hover { transform: scale(1.05); box-shadow: 0 0 20px rgba(255,0,110,0.4); }
+        .action-btn.present { background: linear-gradient(45deg, #44ff44, #00aa00); }
+        .action-btn.problems { background: linear-gradient(45deg, #ff8c00, #ffa500); }
+
+        .section { margin-top: 30px; padding-top: 20px; border-top: 1px solid rgba(131,56,236,0.2); }
+        .section h2 { font-size: 1.2em; margin-bottom: 15px; color: #b8b8b8; }
+
+        .attendance-list { display: flex; flex-wrap: wrap; gap: 8px; }
+        .attendance-item {
+            background: rgba(0,255,0,0.1); border: 1px solid rgba(0,255,0,0.3);
+            border-radius: 20px; padding: 6px 14px; font-size: 0.85em;
+            display: flex; align-items: center; gap: 6px;
+        }
+        .attendance-item.absent { background: rgba(255,0,0,0.1); border-color: rgba(255,0,0,0.3); }
+
+        .shopping-form { display: flex; gap: 8px; margin-bottom: 15px; }
+        .shopping-form input {
+            flex: 1; padding: 10px 14px;
+            background: rgba(255,255,255,0.04); border: 1px solid rgba(131,56,236,0.25);
+            border-radius: 25px; color: white; font-family: 'Vazirmatn', sans-serif;
+        }
+        .shopping-form button {
+            padding: 10px 20px; background: linear-gradient(45deg, #8338ec, #ff006e);
+            border: none; border-radius: 25px; color: white; font-weight: bold; cursor: pointer;
+            font-family: 'Vazirmatn', sans-serif;
+        }
+        .shopping-list { list-style: none; }
+        .shopping-item {
+            display: flex; align-items: center; gap: 10px;
+            padding: 10px 14px; background: rgba(255,255,255,0.02);
+            border: 1px solid rgba(131,56,236,0.15); border-radius: 12px;
+            margin-bottom: 8px; transition: all 0.5s;
+        }
+        .shopping-item.completed { text-decoration: line-through; }
+        .shopping-item.fading { animation: fadeOut 1s forwards; }
+        @keyframes fadeOut { to { opacity: 0; max-height: 0; padding: 0; margin: 0; overflow: hidden; } }
+        .shopping-text { flex: 1; cursor: pointer; }
+        .shopping-check { cursor: pointer; font-size: 1.3em; }
+        .delete-item { color: #ff4444; text-decoration: none; cursor: pointer; font-size: 0.9em; opacity: 0.6; }
+
+        .flash-msg { padding: 10px 20px; border-radius: 10px; margin: 10px 0; text-align: center; }
+        .flash-msg.error { background: rgba(255,0,0,0.15); border: 1px solid rgba(255,0,0,0.4); color: #ff4444; }
+        .flash-msg.success { background: rgba(0,255,0,0.15); border: 1px solid rgba(0,255,0,0.4); color: #44ff44; }
+        .flash-msg.info { background: rgba(255,165,0,0.15); border: 1px solid rgba(255,165,0,0.4); color: #ffa500; }
+
+        .response-card {
+            background: rgba(255,255,255,0.03); border: 1px solid rgba(131,56,236,0.2);
+            border-radius: 12px; padding: 15px; margin-bottom: 10px;
+        }
+        .response-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+        .response-user { color: #b8b8b8; font-size: 0.85em; }
+        .response-desc { color: #ccc; font-size: 0.85em; margin-bottom: 5px; }
+        .response-admin { background: rgba(255,255,255,0.05); border-radius: 10px; padding: 12px; margin-top: 10px; font-size: 0.85em; }
+        .status-accepted { background: rgba(0,255,0,0.2); color: #44ff44; }
+        .status-rejected { background: rgba(255,0,0,0.2); color: #ff4444; }
+        .status-badge { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 0.75em; font-weight: 600; }
+    </style>
+</head>
+<body>
+    <div class="room-container">
+        <a href="{{ url_for('dorms') }}" class="back-btn">⬅ بازگشت به خوابگاه‌ها</a>
+        
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="flash-msg {{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <h1>🚪 {{ room.name }}</h1>
+        <p class="rep-text">نماینده: <strong>{% if room.representative %}{{ room.representative }}{% else %}تعیین نشده{% endif %}</strong></p>
+        <div class="members">
+            {% for member in room.members %}
+            <span class="member {% if room.representative == member.username %}representative{% endif %}">
+                👤 {{ member.username }}
+            </span>
+            {% else %}
+            <span style="color:#888;">هنوز عضوی اضافه نشده</span>
+            {% endfor %}
+        </div>
+
+        {% if is_member or current_user.is_admin %}
+        <div class="actions">
+            <a href="{{ url_for('chat_room', room_id=room.id) }}" class="action-btn">💬 چت روم</a>
+            <a href="{{ url_for('report_problem', room_id=room.id) }}" class="action-btn">⚠️ اعلام مشکل</a>
+            <a href="{{ url_for('my_problems', room_id=room.id) }}" class="action-btn problems">📋 پیگیری مشکلات</a>
+            <a href="{{ url_for('mark_attendance', room_id=room.id) }}" class="action-btn present">✅ ثبت حضور</a>
+        </div>
+        {% endif %}
+
+        <!-- حضور و غیاب -->
+        <div class="section">
+            <h2>📋 حضور امروز</h2>
+            <div class="attendance-list">
+                {% for member in room.members %}
+                    {% set att = [] %}
+                    {% for a in today_attendance %}
+                        {% if a.user_id == member.username and a.date == today %}
+                            {% set _ = att.append(1) %}
+                        {% endif %}
+                    {% endfor %}
+                    <span class="attendance-item {% if not att %}absent{% endif %}">
+                        {% if att %}✅{% else %}❌{% endif %} {{ member.username }}
+                    </span>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- پاسخ مدیریت به مشکلات -->
+        {% if problems_with_response %}
+        <div class="section">
+            <h2>📢 پاسخ مدیریت به مشکلات</h2>
+            {% for problem in problems_with_response %}
+            <div class="response-card">
+                <div class="response-header">
+                    <span class="response-user">👤 {{ problem.user_id }} - {{ problem.timestamp[:10] if problem.timestamp else '' }}</span>
+                    <span class="status-badge {% if problem.status == 'accepted' %}status-accepted{% else %}status-rejected{% endif %}">
+                        {% if problem.status == 'accepted' %}✅ بررسی شد{% else %}❌ رد شد{% endif %}
+                    </span>
+                </div>
+                <div class="response-desc">📝 {{ problem.description }}</div>
+                <div class="response-admin" style="color: #ffa500;">{{ problem.admin_response }}</div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- چک لیست نیازها -->
+        {% if is_member or current_user.is_admin %}
+        <div class="section">
+            <h2>🛒 نیازهای اتاق</h2>
+            <form class="shopping-form" method="POST" action="{{ url_for('add_shopping_item', room_id=room.id) }}">
+                <input type="text" name="item_text" placeholder="مثلاً: ۱۰۰ گرم قند..." required>
+                <button type="submit">➕ افزودن</button>
+            </form>
+            <ul class="shopping-list" id="shoppingList">
+                {% for item in shopping_items %}
+                <li class="shopping-item {% if item.completed %}completed{% endif %}" data-index="{{ loop.index0 }}">
+                    <span class="shopping-check" onclick="toggleItem({{ loop.index0 }}, this)">{% if item.completed %}✅{% else %}⬜{% endif %}</span>
+                    <span class="shopping-text" onclick="toggleItem({{ loop.index0 }}, this.parentElement.querySelector('.shopping-check'))">{{ item.text }}</span>
+                    <small style="color:#888;">{{ item.added_by }}</small>
+                    <span class="delete-item" onclick="deleteItem({{ loop.index0 }}, this.parentElement)">✕</span>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+    </div>
+
+    <script>
+        async function toggleItem(index, checkElement) {
+            const resp = await fetch(`/dorms/{{ room.id }}/toggle_item/${index}`, { method: 'POST' });
+            const data = await resp.json();
+            if (data.success) {
+                const item = checkElement.parentElement;
+                if (data.completed) {
+                    checkElement.textContent = '✅';
+                    item.classList.add('completed');
+                    setTimeout(() => { item.classList.add('fading'); setTimeout(() => item.remove(), 1000); }, 5000);
+                } else {
+                    checkElement.textContent = '⬜';
+                    item.classList.remove('completed', 'fading');
+                }
+            }
+        }
+        async function deleteItem(index, element) {
+            if (!confirm('این آیتم حذف بشه؟')) return;
+            const resp = await fetch(`/dorms/{{ room.id }}/delete_item/${index}`, { method: 'POST' });
+            const data = await resp.json();
+            if (data.success) element.remove();
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ورود شماره تلفن | Fums Dorm</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;700;900&display=swap');
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a0020 50%, #000010 100%);
+            font-family: 'Vazirmatn', sans-serif;
+            min-height: 100vh; color: white;
+            display: flex; justify-content: center; align-items: center;
+        }
+        .phone-box {
+            background: rgba(255,255,255,0.03); backdrop-filter: blur(20px);
+            border: 1px solid rgba(131,56,236,0.3); border-radius: 20px;
+            padding: 40px; width: 90%; max-width: 450px;
+            text-align: center; box-shadow: 0 0 30px rgba(131,56,236,0.2);
+        }
+        h1 { font-size: 2em; margin-bottom: 10px; }
+        p { color: #888; margin-bottom: 25px; }
+        input {
+            width: 100%; padding: 14px 18px;
+            background: rgba(255,255,255,0.05); border: 2px solid rgba(131,56,236,0.3);
+            border-radius: 12px; color: white; font-size: 18px;
+            font-family: 'Vazirmatn', sans-serif; margin-bottom: 20px;
+        }
+        input:focus { outline: none; border-color: #ff006e; }
+        button {
+            width: 100%; padding: 14px;
+            background: linear-gradient(45deg, #8338ec, #ff006e);
+            border: none; border-radius: 12px; color: white;
+            font-size: 17px; font-weight: bold; cursor: pointer;
+            font-family: 'Vazirmatn', sans-serif;
+        }
+        .flash { padding: 10px; border-radius: 10px; margin-bottom: 15px; }
+        .flash.error { background: rgba(255,0,0,0.2); color: #ff4444; }
+    </style>
+</head>
+<body>
+    <div class="phone-box">
+        <h1>📱 شماره تلفن خود را وارد کنید</h1>
+        <p>برای ادامه استفاده از سایت، باید شماره تلفن همراه خود را ثبت کنید.</p>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}{% for category, message in messages %}<div class="flash {{ category }}">{{ message }}</div>{% endfor %}{% endif %}
+        {% endwith %}
+        <form method="POST">
+            <input type="text" name="phone" placeholder="مثلاً: 09123456789" required>
+            <button type="submit">✅ ثبت شماره تلفن</button>
+        </form>
+    </div>
+</body>
+</html>

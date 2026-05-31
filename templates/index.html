@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fums Dorm</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;700;900&display=swap');
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a0020 50%, #000010 100%);
+            font-family: 'Vazirmatn', sans-serif;
+            min-height: 100vh; color: white; overflow-x: hidden;
+        }
+        .particles { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+        .header {
+            position: sticky; top: 0; z-index: 100;
+            background: rgba(10,10,10,0.85); backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(131,56,236,0.3);
+            padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+        }
+        .logo { 
+            font-size: 1.7em; font-weight: 900; 
+            background: linear-gradient(45deg, #ff006e, #8338ec, #3a86ff); 
+            -webkit-background-clip: text; 
+            -webkit-text-fill-color: transparent; 
+            animation: logoGlow 2s infinite alternate;
+            display: flex; align-items: center; gap: 10px;
+        }
+        .logo img { width: 42px; height: 42px; object-fit: contain; -webkit-text-fill-color: initial; }
+        @keyframes logoGlow { 0% { filter: brightness(1); } 100% { filter: brightness(1.3); } }
+        .user-area { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .username-link { 
+            display: flex; align-items: center; gap: 8px; 
+            color: #e0e0e0; background: rgba(131,56,236,0.12); 
+            padding: 7px 14px; border-radius: 25px; 
+            border: 1px solid rgba(131,56,236,0.3); 
+            text-decoration: none; font-size: 0.95em; font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        .username-link:hover { background: rgba(131,56,236,0.25); border-color: #a78bfa; color: white; box-shadow: 0 0 12px rgba(131,56,236,0.3); }
+        .username-link img { width: 26px !important; height: 26px !important; border-radius: 50%; object-fit: cover; border: 2px solid rgba(131,56,236,0.5); }
+        .btn-upload, .btn-settings, .btn-logout, .btn-search { 
+            text-decoration: none; padding: 8px 14px; border-radius: 25px; 
+            font-size: 0.95em; transition: all 0.3s ease;
+            display: flex; align-items: center; gap: 6px; font-weight: 500; backdrop-filter: blur(5px);
+        }
+        .btn-search { color: #ffaa00; background: rgba(255,170,0,0.08); border: 1px solid rgba(255,170,0,0.25); }
+        .btn-search:hover { background: rgba(255,170,0,0.2); border-color: #ffaa00; box-shadow: 0 0 15px rgba(255,170,0,0.3); transform: translateY(-1px); }
+        .btn-upload { color: #44ff44; background: rgba(0,255,0,0.08); border: 1px solid rgba(0,255,0,0.25); }
+        .btn-upload:hover { background: rgba(0,255,0,0.2); border-color: #44ff44; box-shadow: 0 0 15px rgba(0,255,0,0.3); transform: translateY(-1px); }
+        .btn-settings { color: #c084fc; background: rgba(131,56,236,0.08); border: 1px solid rgba(131,56,236,0.25); }
+        .btn-settings:hover { background: rgba(131,56,236,0.2); border-color: #c084fc; box-shadow: 0 0 15px rgba(131,56,236,0.3); transform: translateY(-1px); }
+        .btn-logout { color: #ff6b6b; background: rgba(255,0,0,0.08); border: 1px solid rgba(255,0,0,0.25); }
+        .btn-logout:hover { background: rgba(255,0,0,0.2); border-color: #ff6b6b; box-shadow: 0 0 15px rgba(255,0,0,0.3); transform: translateY(-1px); }
+
+        .category-buttons { display: flex; gap: 15px; justify-content: center; margin-bottom: 25px; flex-wrap: wrap; }
+        .cat-btn {
+            position: relative; padding: 14px 35px; border-radius: 50px; font-size: 1.2em; font-weight: 800;
+            font-family: 'Vazirmatn', sans-serif; text-decoration: none; letter-spacing: 1px;
+            overflow: hidden; transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: inline-flex; align-items: center; gap: 8px; cursor: pointer; border: none; color: white; z-index: 1;
+        }
+        .cat-btn.class { background: linear-gradient(135deg, #ff006e, #ff4da6); box-shadow: 0 0 20px rgba(255,0,110,0.5); animation: pulseGlowClass 2s infinite; }
+        @keyframes pulseGlowClass { 0%,100%{box-shadow:0 0 20px rgba(255,0,110,0.5)} 50%{box-shadow:0 0 35px rgba(255,0,110,0.8)} }
+        .cat-btn.dorms { background: linear-gradient(135deg, #3a86ff, #00d4ff); box-shadow: 0 0 20px rgba(58,134,255,0.5); animation: pulseGlowDorms 2s infinite 0.5s; }
+        @keyframes pulseGlowDorms { 0%,100%{box-shadow:0 0 20px rgba(58,134,255,0.5)} 50%{box-shadow:0 0 35px rgba(58,134,255,0.8)} }
+        .cat-btn:hover { transform: translateY(-5px) scale(1.05); }
+        .cat-btn .icon { animation: spinIcon 4s linear infinite; }
+        @keyframes spinIcon { 100%{transform:rotate(360deg)} }
+
+        .main-container { position: relative; z-index: 1; max-width: 700px; margin: 0 auto; padding: 20px 20px 80px; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        /* Bottom nav */
+        .bottom-nav {
+            position: fixed; bottom: 0; left: 0; right: 0; z-index: 100;
+            background: rgba(10,10,10,0.9); backdrop-filter: blur(20px);
+            border-top: 1px solid rgba(131,56,236,0.3);
+            display: flex; justify-content: space-around; align-items: center;
+            padding: 10px 0;
+        }
+        .nav-item { display: flex; flex-direction: column; align-items: center; color: #888; font-size: 0.75em; cursor: pointer; transition: all 0.3s; gap: 4px; }
+        .nav-item.active { color: #ff006e; }
+        .nav-item .nav-icon { font-size: 1.8em; }
+        .nav-item .nav-icon-img { width: 28px; height: 28px; object-fit: contain; }
+
+        /* ریپل فرم */
+        .ripple-form { margin-bottom: 25px; }
+        .ripple-input-row { display: flex; gap: 15px; align-items: stretch; }
+        .ripple-input-row textarea { flex: 1; padding: 14px 16px; border-radius: 16px; background: rgba(255,255,255,0.05); border: 2px solid rgba(131,56,236,0.3); color: white; font-family: 'Vazirmatn', sans-serif; resize: vertical; font-size: 0.95em; min-height: 90px; }
+        .ripple-input-row textarea:focus { outline: none; border-color: #ff006e; }
+        .ripple-send-btn { display: flex; flex-direction: column; align-items: center; gap: 8px; background: transparent; border: none; cursor: pointer; padding: 5px; transition: all 0.3s; }
+        .ripple-icon-circle { width: 72px; height: 72px; border-radius: 50%; background: linear-gradient(135deg, #ff006e, #8338ec); display: flex; align-items: center; justify-content: center; box-shadow: 0 0 20px rgba(255,0,110,0.5), 0 0 40px rgba(131,56,236,0.4); animation: rippleGlow 2s infinite alternate; }
+        .ripple-icon-circle img { width: 44px; height: 44px; }
+        .ripple-send-text { background: linear-gradient(135deg, #ffd700, #ffaa00); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-weight: 700; font-size: 0.9em; }
+        @keyframes rippleGlow { 0% { box-shadow: 0 0 20px rgba(255,0,110,0.5), 0 0 40px rgba(131,56,236,0.4); } 100% { box-shadow: 0 0 30px rgba(255,0,110,0.8), 0 0 60px rgba(131,56,236,0.6); } }
+
+        /* ریپل cards */
+        .ripple-card { background: rgba(255,255,255,0.03); backdrop-filter: blur(15px); border: 1px solid rgba(131,56,236,0.2); border-radius: 16px; padding: 15px; margin-bottom: 20px; transition: all 0.3s; position: relative; }
+        .ripple-header { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+        .ripple-avatar { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; border: 2px solid rgba(131,56,236,0.5); cursor: pointer; }
+        .ripple-avatar.golden { border-color: gold; box-shadow: 0 0 15px gold; }
+        .ripple-author { font-weight: 700; color: #e0e0e0; cursor: pointer; text-decoration: none; }
+        .ripple-text { font-size: 1em; line-height: 1.7; color: #ccc; margin-bottom: 15px; white-space: pre-wrap; }
+        .popularity-badge { display: inline-block; padding: 4px 10px; border-radius: 20px; font-size: 0.8em; color: #ffaa00; font-weight: bold; }
+        .popularity-badge.golden { background: rgba(255,215,0,0.2); color: gold; box-shadow: 0 0 10px gold; }
+        .actions { display: flex; gap: 15px; align-items: center; margin-top: 10px; }
+        .btn-vote { background: transparent; border: none; cursor: pointer; font-size: 1.4em; padding: 4px 8px; border-radius: 8px; color: #666; transition: all 0.2s; }
+        .btn-vote.liked { color: #ff006e; }
+        .btn-vote.disliked { color: #4466ff; }
+        .vote-count { font-size: 0.9em; color: #999; }
+        .delete-ripple-btn { position: absolute; top: 12px; right: 12px; background: rgba(255,0,0,0.2); border: 1px solid rgba(255,0,0,0.3); color: #ff4444; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; text-decoration: none; }
+
+        /* Gallery cards */
+        .gallery-list { display: flex; flex-direction: column; gap: 25px; }
+        .gallery-card { background: rgba(255,255,255,0.02); backdrop-filter: blur(15px); border: 1px solid rgba(131,56,236,0.2); border-radius: 20px; overflow: hidden; transition: all 0.3s; position: relative; box-shadow: 0 4px 20px rgba(131,56,236,0.08); }
+        .gallery-card:hover { border-color: rgba(255,0,110,0.5); transform: translateY(-4px); box-shadow: 0 15px 45px rgba(255,0,110,0.2); }
+        .gallery-media { width: 100%; aspect-ratio: 16/9; object-fit: cover; background: #000; cursor: pointer; display: block; }
+        .gallery-media.img { aspect-ratio: auto; max-height: 500px; }
+        .gallery-info { padding: 15px; }
+        .gallery-header { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+        .gallery-header img { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; border: 2px solid rgba(131,56,236,0.5); }
+        .gallery-header a { color: #b8b8b8; font-size: 0.9em; text-decoration: none; font-weight: 600; }
+        .gallery-header a:hover { color: #ff006e; }
+        .gallery-title { font-size: 1.1em; font-weight: 700; color: #e0e0e0; }
+        .gallery-caption { color: #aaa; font-size: 0.85em; margin-top: 5px; }
+        .play-overlay-gallery { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 60px; height: 60px; background: rgba(131,56,236,0.7); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px; pointer-events: none; }
+
+        /* مودال ویدیو */
+        .video-modal { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.95); z-index: 1000; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        .video-modal .close-btn { position: absolute; top: 20px; right: 20px; color: white; font-size: 2em; cursor: pointer; z-index: 10; }
+        .video-modal video { max-width: 95%; max-height: 80vh; object-fit: contain; background: #000; border-radius: 12px; }
+        .video-modal img { max-width: 95%; max-height: 80vh; object-fit: contain; border-radius: 12px; }
+        .video-modal-controls { width: 95%; max-width: 800px; margin-top: 15px; background: linear-gradient(135deg, rgba(255,0,110,0.15), rgba(131,56,236,0.15)); border: 1px solid rgba(131,56,236,0.3); border-radius: 16px; padding: 15px 20px; }
+        .video-modal-progress { margin-bottom: 10px; cursor: pointer; }
+        .video-modal-progress-bar { width: 100%; height: 5px; background: rgba(255,255,255,0.2); border-radius: 3px; overflow: visible; }
+        .video-modal-progress-fill { height: 100%; background: linear-gradient(90deg, #ff006e, #8338ec, #3a86ff); border-radius: 3px; width: 0%; position: relative; }
+        .video-modal-progress-fill::after { content: ''; position: absolute; left: 100%; top: 50%; transform: translate(-50%, -50%); width: 14px; height: 14px; background: white; border-radius: 50%; box-shadow: 0 0 10px rgba(255,0,110,0.5); }
+        .video-modal-row { display: flex; align-items: center; gap: 12px; }
+        .video-modal-play-btn { width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, #ff006e, #8338ec); border: none; color: white; font-size: 1.2em; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 15px rgba(255,0,110,0.4); }
+        .video-modal-time { color: #ccc; font-size: 0.8em; }
+        .video-modal-spacer { flex: 1; }
+        .video-modal-volume { display: flex; align-items: center; gap: 6px; }
+        .video-modal-volume-icon { color: #ccc; font-size: 1.1em; }
+        .video-modal-volume-slider { width: 60px; height: 4px; -webkit-appearance: none; background: rgba(255,255,255,0.2); border-radius: 2px; outline: none; }
+        .video-modal-volume-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 12px; height: 12px; border-radius: 50%; background: #ff006e; cursor: pointer; }
+        .video-modal-speed-btn { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: #ccc; padding: 3px 8px; border-radius: 12px; cursor: pointer; font-size: 0.75em; }
+        .video-modal-fullscreen-btn { background: none; border: none; color: #ccc; font-size: 1.1em; cursor: pointer; }
+
+        /* Audio cards */
+        .audio-card { background: rgba(255,255,255,0.03); backdrop-filter: blur(15px); border: 1px solid rgba(131,56,236,0.2); border-radius: 16px; padding: 15px; margin-bottom: 20px; position: relative; }
+        .music-player { background: linear-gradient(135deg, rgba(255,0,110,0.1), rgba(131,56,236,0.1)); border: 1px solid rgba(131,56,236,0.3); border-radius: 20px; padding: 20px; margin-top: 12px; position: relative; overflow: hidden; }
+        .music-player::before { content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%; background: conic-gradient(from 0deg, transparent, rgba(255,0,110,0.1), transparent, rgba(58,134,255,0.1), transparent); animation: rotateBg 8s linear infinite; }
+        @keyframes rotateBg { 100% { transform: rotate(360deg); } }
+        .music-controls { display: flex; align-items: center; gap: 15px; margin-bottom: 15px; position: relative; z-index: 1; }
+        .music-play-btn { width: 50px; height: 50px; border-radius: 50%; background: linear-gradient(135deg, #ff006e, #8338ec); border: none; color: white; font-size: 1.5em; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 20px rgba(255,0,110,0.4); }
+        .music-info { flex: 1; position: relative; z-index: 1; }
+        .music-title { font-weight: 700; color: #e0e0e0; font-size: 1em; }
+        .music-artist { color: #888; font-size: 0.8em; margin-top: 2px; }
+        .music-progress-container { position: relative; z-index: 1; }
+        .music-progress-bar { width: 100%; height: 6px; background: rgba(255,255,255,0.1); border-radius: 3px; cursor: pointer; overflow: visible; }
+        .music-progress-fill { height: 100%; background: linear-gradient(90deg, #ff006e, #8338ec, #3a86ff); border-radius: 3px; width: 0%; position: relative; }
+        .music-progress-fill::after { content: ''; position: absolute; left: 100%; top: 50%; transform: translate(-50%, -50%); width: 14px; height: 14px; background: white; border-radius: 50%; box-shadow: 0 0 10px rgba(255,0,110,0.5); }
+        .music-time { display: flex; justify-content: space-between; color: #888; font-size: 0.75em; margin-top: 6px; position: relative; z-index: 1; }
+        .music-extra-controls { display: flex; gap: 10px; margin-top: 10px; align-items: center; position: relative; z-index: 1; }
+        .music-volume { display: flex; align-items: center; gap: 8px; flex: 1; }
+        .music-volume-icon { color: #b8b8b8; font-size: 1.2em; }
+        .music-volume-slider { flex: 1; height: 4px; -webkit-appearance: none; background: rgba(255,255,255,0.15); border-radius: 2px; outline: none; }
+        .music-volume-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%; background: #ff006e; cursor: pointer; }
+        .music-speed-btn { background: rgba(255,255,255,0.05); border: 1px solid rgba(131,56,236,0.3); color: #b8b8b8; padding: 4px 10px; border-radius: 15px; cursor: pointer; font-size: 0.8em; }
+
+        .no-movie { text-align: center; padding: 50px; color: #8338ec; font-size: 1.2em; opacity: 0.7; }
+        .flash-msg { padding: 10px 20px; border-radius: 10px; margin: 10px 20px; text-align: center; }
+        .flash-msg.error { background: rgba(255,0,0,0.15); border: 1px solid rgba(255,0,0,0.4); color: #ff4444; }
+        .flash-msg.success { background: rgba(0,255,0,0.15); border: 1px solid rgba(0,255,0,0.4); color: #44ff44; }
+        @media (max-width: 768px) { .header { padding: 10px 12px; } .logo { font-size: 1.4em; } .main-container { padding: 10px 10px 80px; } }
+    </style>
+</head>
+<body>
+    <canvas class="particles" id="particleCanvas"></canvas>
+    <div class="header">
+        <div class="logo">
+            <img src="{{ url_for('static', filename='1.png') }}" alt="Fums Dorm">
+            Fums Dorm
+        </div>
+        <div class="user-area">
+            <a href="{{ url_for('search_users') }}" class="btn-search">🔍 جستجو</a>
+            <a href="{{ url_for('profile', username=current_user.username) }}" class="username-link">
+                <img src="{{ url_for('static', filename='uploads/' + current_user.profile_pic) if current_user.profile_pic else 'https://via.placeholder.com/26/8338ec/ffffff?text=' + current_user.username[0].upper() }}">
+                {{ current_user.username }}
+            </a>
+            <a href="{{ url_for('upload_movie') }}" class="btn-upload">📤 بارگذاری</a>
+            <a href="{{ url_for('settings') }}" class="btn-settings">⚙️ تنظیمات</a>
+            <a href="{{ url_for('logout') }}" class="btn-logout">🚪 خروج</a>
+        </div>
+    </div>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}{% for category, message in messages %}<div class="flash-msg {{ category }}">{{ message }}</div>{% endfor %}{% endif %}
+    {% endwith %}
+    <div class="main-container">
+        <div class="category-buttons">
+            <a href="{{ url_for('classes') }}" class="cat-btn class"><span class="icon">📚</span> For Class</a>
+            <a href="{{ url_for('dorms') }}" class="cat-btn dorms"><span class="icon">🏠</span> For Dorms</a>
+        </div>
+        <div class="tab-content active" id="tab-texts">
+            <form class="ripple-form" method="POST" action="{{ url_for('add_text') }}">
+                <div class="ripple-input-row">
+                    <textarea name="text" placeholder="ریپل بزن..." required></textarea>
+                    <button type="submit" class="ripple-send-btn">
+                        <div class="ripple-icon-circle"><img src="{{ url_for('static', filename='96031ec8-d4ad-4788-9391-70301f147986.png') }}" alt="ریپل"></div>
+                        <span class="ripple-send-text">ارسال</span>
+                    </button>
+                </div>
+            </form>
+            <div id="ripplesList"></div>
+        </div>
+        <div class="tab-content" id="tab-gallery"><div class="gallery-list" id="galleryList"></div></div>
+        <div class="tab-content" id="tab-audios"><div id="audiosList"></div></div>
+    </div>
+    <div class="bottom-nav">
+        <div class="nav-item active" data-tab="texts" onclick="switchMainTab('texts')"><img src="{{ url_for('static', filename='96031ec8-d4ad-4788-9391-70301f147986.png') }}" alt="ریپل" class="nav-icon-img"><span>ریپل‌ها</span></div>
+        <div class="nav-item" data-tab="gallery" onclick="switchMainTab('gallery')"><span class="nav-icon">🎨</span><span>گالری</span></div>
+        <div class="nav-item" data-tab="audios" onclick="switchMainTab('audios')"><span class="nav-icon">🎵</span><span>آهنگ‌ها</span></div>
+    </div>
+
+    <script>
+        const currentUser = "{{ current_user.username }}";
+        const isAdmin = {{ 'true' if current_user.is_admin else 'false' }};
+        const canvas = document.getElementById('particleCanvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+        const particles = [];
+        for (let i = 0; i < 50; i++) particles.push({ x: Math.random()*canvas.width, y: Math.random()*canvas.height, radius: Math.random()*3, speedX: (Math.random()-0.5)*0.5, speedY: (Math.random()-0.5)*0.5 });
+        function animate() { ctx.clearRect(0,0,canvas.width,canvas.height); particles.forEach(p => { ctx.beginPath(); ctx.arc(p.x,p.y,p.radius,0,Math.PI*2); ctx.fillStyle = `rgba(131,56,236,0.5)`; ctx.fill(); p.x += p.speedX; p.y += p.speedY; if(p.x<0||p.x>canvas.width)p.speedX*=-1; if(p.y<0||p.y>canvas.height)p.speedY*=-1; }); requestAnimationFrame(animate); }
+        animate();
+        window.addEventListener('resize', () => { canvas.width = window.innerWidth; canvas.height = window.innerHeight; });
+
+        function switchMainTab(tab) {
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+            document.querySelector(`.nav-item[data-tab="${tab}"]`).classList.add('active');
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.getElementById(`tab-${tab}`).classList.add('active');
+            if (tab === 'texts') loadRipples();
+            else if (tab === 'gallery') loadGallery();
+            else if (tab === 'audios') loadAudios();
+        }
+
+        function escapeHtml(text) { const map = {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}; return String(text).replace(/[&<>"']/g, m => map[m]); }
+        function formatTime(seconds) { if (isNaN(seconds)) return '0:00'; const mins = Math.floor(seconds / 60); const secs = Math.floor(seconds % 60); return mins + ':' + (secs < 10 ? '0' : '') + secs; }
+
+        // ========== ریپل‌ها ==========
+        async function loadRipples() {
+            const resp = await fetch('/api/texts'); const texts = await resp.json();
+            const container = document.getElementById('ripplesList'); container.innerHTML = '';
+            if(texts.length===0){container.innerHTML='<div class="no-movie">هنوز هیچ پستِ ریپلی وجود ندارد.</div>';return;}
+            texts.forEach(post => {
+                const card = document.createElement('div'); card.className = 'ripple-card'; const isPopular = post.popularity > 9;
+                card.innerHTML = `${post.user_id===currentUser?`<a href="#" class="delete-ripple-btn" onclick="deleteRipple(${post.id})">🗑</a>`:''}<div class="ripple-header"><a href="/profile/${post.user_id}"><img src="/static/uploads/${post.uploader_pic || ''}" onerror="this.src='https://via.placeholder.com/44/8338ec/ffffff?text=${(post.uploader_name||post.user_id)[0].toUpperCase()}'" class="ripple-avatar ${isPopular?'golden':''}"></a><div><a href="/profile/${post.user_id}" class="ripple-author">${post.uploader_name || post.user_id}</a><span class="popularity-badge ${isPopular?'golden':''}">⭐ ${post.popularity}</span></div></div><div class="ripple-text">${escapeHtml(post.text)}</div><div class="actions"><button class="btn-vote like-btn ${post.user_vote==='like'?'liked':''}" data-id="${post.id}" data-type="text" data-vote="like">👍</button><span class="vote-count like-count">${post.likes}</span><button class="btn-vote dislike-btn ${post.user_vote==='dislike'?'disliked':''}" data-id="${post.id}" data-type="text" data-vote="dislike">👎</button><span class="vote-count dislike-count">${post.dislikes}</span></div>`;
+                container.appendChild(card);
+            });
+            attachRippleVoteListeners();
+        }
+        function attachRippleVoteListeners() { document.querySelectorAll('#ripplesList .btn-vote').forEach(btn => { btn.addEventListener('click', async function(e) { e.preventDefault(); const postId=this.dataset.id, voteType=this.dataset.vote, card=this.closest('.ripple-card'); let finalVote=voteType; if(this.classList.contains('liked')||this.classList.contains('disliked'))finalVote='none'; try{const resp=await fetch(`/api/texts/vote/${postId}/${finalVote}`);const data=await resp.json();card.querySelector('.like-count').textContent=data.likes;card.querySelector('.dislike-count').textContent=data.dislikes;const badge=card.querySelector('.popularity-badge');badge.textContent='⭐ '+data.popularity;if(data.popularity>9){badge.classList.add('golden');card.querySelector('.ripple-avatar').classList.add('golden');}else{badge.classList.remove('golden');card.querySelector('.ripple-avatar').classList.remove('golden');}const likeBtn=card.querySelector('.like-btn'),dislikeBtn=card.querySelector('.dislike-btn');likeBtn.classList.remove('liked','disliked');dislikeBtn.classList.remove('liked','disliked');if(data.user_vote==='like')likeBtn.classList.add('liked');if(data.user_vote==='dislike')dislikeBtn.classList.add('disliked');}catch(e){console.error(e);} }); }); }
+        async function deleteRipple(postId) { if(!confirm('این ریپل حذف شود؟'))return; try{const resp=await fetch(`/api/texts/delete/${postId}`,{method:'POST'});const data=await resp.json();if(data.success)loadRipples();else alert('خطا');}catch(e){console.error(e);} }
+
+        // ========== گالری ==========
+        let currentVideoModal = null, currentVideoSpeed = 1;
+        async function loadGallery() {
+            const moviesResp = await fetch('/api/movies'); const movies = await moviesResp.json();
+            const imagesResp = await fetch('/api/images'); const images = await imagesResp.json();
+            const allItems = []; movies.forEach(m => { allItems.push({ ...m, mediaType: 'video' }); }); images.forEach(img => { allItems.push({ ...img, mediaType: 'image' }); }); allItems.sort((a, b) => b.id - a.id);
+            const container = document.getElementById('galleryList'); container.innerHTML = '';
+            if(allItems.length===0){ container.innerHTML = '<div class="no-movie">😕 هنوز چیزی آپلود نشده!</div>'; return; }
+            allItems.forEach(item => {
+                const card = document.createElement('div'); card.className = 'gallery-card';
+                if(item.mediaType === 'video') {
+                    card.innerHTML = `${item.uploader_id===currentUser?`<a href="/delete_my_movie/${item.id}" class="delete-ripple-btn" onclick="return confirm('حذف؟')">🗑</a>`:''}<div style="position:relative;" onclick="openVideoModal(${item.id})"><video src="/static/uploads/${item.uploader_id}/${item.filename}" muted preload="metadata" class="gallery-media"></video><div class="play-overlay-gallery">▶</div></div><div class="gallery-info"><div class="gallery-header"><a href="/profile/${item.uploader_id}"><img src="/static/uploads/${item.uploader?.profile_pic || ''}" onerror="this.src='https://via.placeholder.com/36/8338ec/ffffff?text=${item.uploader_id[0].toUpperCase()}'"></a><a href="/profile/${item.uploader_id}">${item.uploader_id}</a></div><div class="gallery-title">${item.original_name}</div>${item.caption?`<div class="gallery-caption">${item.caption}</div>`:''}</div>`;
+                } else {
+                    card.innerHTML = `${item.uploader_id===currentUser?`<a href="/delete_my_image/${item.id}" class="delete-ripple-btn" onclick="return confirm('حذف؟')">🗑</a>`:''}<img src="/static/uploads/${item.uploader_id}/${item.filename}" class="gallery-media img" onclick="openImageModal(item)" style="cursor:pointer;"><div class="gallery-info"><div class="gallery-header"><a href="/profile/${item.uploader_id}"><img src="/static/uploads/${item.uploader?.profile_pic || ''}" onerror="this.src='https://via.placeholder.com/36/8338ec/ffffff?text=${item.uploader_id[0].toUpperCase()}'"></a><a href="/profile/${item.uploader_id}">${item.uploader_id}</a></div><div class="gallery-title">${item.original_name}</div>${item.caption?`<div class="gallery-caption">${item.caption}</div>`:''}</div>`;
+                }
+                container.appendChild(card);
+            });
+        }
+        function openImageModal(item) { const modal = document.createElement('div'); modal.className = 'video-modal'; modal.innerHTML = `<span class="close-btn" onclick="this.parentElement.remove()">✕</span><img src="/static/uploads/${item.uploader_id}/${item.filename}" style="max-width:95%;max-height:85vh;object-fit:contain;border-radius:12px;">`; modal.addEventListener('click', function(e){ if(e.target===this)this.remove(); }); document.body.appendChild(modal); }
+        async function openVideoModal(movieId) { const resp = await fetch(`/api/movie/${movieId}`); const movie = await resp.json(); const modal = document.createElement('div'); modal.className = 'video-modal'; modal.id = 'videoModal'; modal.innerHTML = `<span class="close-btn" onclick="closeVideoModal()">✕</span><video id="modalVideo" src="/static/uploads/${movie.uploader_id}/${movie.filename}" preload="metadata"></video><div class="video-modal-controls"><div class="video-modal-progress" id="modalProgressContainer" onclick="seekModalVideo(event)"><div class="video-modal-progress-bar"><div class="video-modal-progress-fill" id="modalProgressFill" style="width:0%"></div></div></div><div class="video-modal-row"><button class="video-modal-play-btn" id="modalPlayBtn" onclick="toggleModalVideo()">▶</button><span class="video-modal-time"><span id="modalCurrentTime">0:00</span> / <span id="modalDuration">0:00</span></span><span class="video-modal-spacer"></span><div class="video-modal-volume"><span class="video-modal-volume-icon">🔊</span><input type="range" class="video-modal-volume-slider" min="0" max="100" value="80" oninput="changeModalVolume(this.value)"></div><button class="video-modal-speed-btn" id="modalSpeedBtn" onclick="changeModalSpeed()">1x</button><button class="video-modal-fullscreen-btn" onclick="toggleModalFullscreen()">⛶</button></div></div>`; document.body.appendChild(modal); currentVideoModal = modal; currentVideoSpeed = 1; const video = document.getElementById('modalVideo'); const progressFill = document.getElementById('modalProgressFill'); const currentTimeEl = document.getElementById('modalCurrentTime'); const durationEl = document.getElementById('modalDuration'); const playBtn = document.getElementById('modalPlayBtn'); video.volume = 0.8; video.addEventListener('loadedmetadata', () => { durationEl.textContent = formatTime(video.duration); }); video.addEventListener('timeupdate', () => { const percent = (video.currentTime / video.duration) * 100; progressFill.style.width = percent + '%'; currentTimeEl.textContent = formatTime(video.currentTime); }); video.addEventListener('ended', () => { playBtn.textContent = '▶'; progressFill.style.width = '0%'; }); video.addEventListener('play', () => { playBtn.textContent = '⏸'; }); video.addEventListener('pause', () => { playBtn.textContent = '▶'; }); video.play(); }
+        function closeVideoModal() { if(currentVideoModal){currentVideoModal.remove();currentVideoModal=null;} }
+        function toggleModalVideo() { const v=document.getElementById('modalVideo'); if(v){if(v.paused)v.play();else v.pause();} }
+        function seekModalVideo(e) { const v=document.getElementById('modalVideo'); if(!v||!v.duration)return; const rect=e.currentTarget.getBoundingClientRect(); const percent=(rect.right-e.clientX)/rect.width; v.currentTime=percent*v.duration; }
+        function changeModalVolume(value) { const v=document.getElementById('modalVideo'); if(v)v.volume=value/100; }
+        function changeModalSpeed() { const v=document.getElementById('modalVideo'); if(!v)return; const speeds=[1,1.25,1.5,2]; const currentIndex=speeds.indexOf(currentVideoSpeed); currentVideoSpeed=speeds[(currentIndex+1)%speeds.length]; v.playbackRate=currentVideoSpeed; document.getElementById('modalSpeedBtn').textContent=currentVideoSpeed+'x'; }
+        function toggleModalFullscreen() { const v=document.getElementById('modalVideo'); if(!v)return; if(document.fullscreenElement)document.exitFullscreen();else v.requestFullscreen(); }
+
+        // ========== آهنگ‌ها ==========
+        const audioPlayers = {};
+        async function loadAudios() { const resp = await fetch('/api/audios'); const audios = await resp.json(); const container = document.getElementById('audiosList'); container.innerHTML = ''; if(audios.length===0){container.innerHTML='<div class="no-movie">😕 هنوز آهنگی آپلود نشده!</div>';return;} audios.forEach(audio => { const card = document.createElement('div'); card.className = 'audio-card'; card.innerHTML = `${audio.uploader_id===currentUser?`<a href="/delete_my_audio/${audio.id}" class="delete-ripple-btn" style="position:absolute;top:10px;right:10px;" onclick="return confirm('حذف؟')">🗑</a>`:''}<div class="gallery-header"><a href="/profile/${audio.uploader_id}"><img src="/static/uploads/${audio.uploader_pic || ''}" onerror="this.src='https://via.placeholder.com/36/8338ec/ffffff?text=${audio.uploader_id[0].toUpperCase()}'"></a><a href="/profile/${audio.uploader_id}" style="color:#b8b8b8;font-size:0.9em;text-decoration:none;font-weight:600;">${audio.uploader_name || audio.uploader_id}</a></div><strong>${audio.original_name}</strong>${audio.caption?`<p style="color:#aaa;">${audio.caption}</p>`:''}<div class="music-player"><audio id="audio-${audio.id}" src="/static/uploads/${audio.uploader_id}/${audio.filename}" preload="metadata"></audio><div class="music-controls"><button class="music-play-btn" id="audioPlayBtn-${audio.id}" onclick="toggleAudioPlay(${audio.id})">▶</button><div class="music-info"><div class="music-title">${audio.original_name}</div><div class="music-artist">${audio.uploader_name || audio.uploader_id}</div></div></div><div class="music-progress-container" onclick="seekAudio(event,${audio.id})"><div class="music-progress-bar"><div class="music-progress-fill" id="audioProgressFill-${audio.id}" style="width:0%"></div></div></div><div class="music-time"><span id="audioCurrentTime-${audio.id}">0:00</span><span id="audioDuration-${audio.id}">0:00</span></div><div class="music-extra-controls"><div class="music-volume"><span class="music-volume-icon">🔊</span><input type="range" class="music-volume-slider" min="0" max="100" value="80" oninput="changeAudioVolume(${audio.id},this.value)"></div><button class="music-speed-btn" id="audioSpeedBtn-${audio.id}" onclick="changeAudioSpeed(${audio.id})">1x</button></div></div>`; container.appendChild(card); setupAudioPlayer(audio.id); }); }
+        function setupAudioPlayer(audioId) { const audio = document.getElementById(`audio-${audioId}`); const progressFill = document.getElementById(`audioProgressFill-${audioId}`); const currentTimeEl = document.getElementById(`audioCurrentTime-${audioId}`); const durationEl = document.getElementById(`audioDuration-${audioId}`); const playBtn = document.getElementById(`audioPlayBtn-${audioId}`); audio.volume = 0.8; audioPlayers[audioId] = { audio, progressFill, currentTimeEl, durationEl, playBtn, speed: 1 }; audio.addEventListener('loadedmetadata', () => { durationEl.textContent = formatTime(audio.duration); }); audio.addEventListener('timeupdate', () => { const percent = (audio.currentTime / audio.duration) * 100; progressFill.style.width = percent + '%'; currentTimeEl.textContent = formatTime(audio.currentTime); }); audio.addEventListener('ended', () => { playBtn.textContent = '▶'; progressFill.style.width = '0%'; currentTimeEl.textContent = '0:00'; }); audio.addEventListener('play', () => { Object.keys(audioPlayers).forEach(id => { if(id!=audioId && audioPlayers[id].audio){ audioPlayers[id].audio.pause(); audioPlayers[id].playBtn.textContent='▶'; } }); }); }
+        function toggleAudioPlay(audioId) { const p=audioPlayers[audioId]; if(!p)return; if(p.audio.paused){p.audio.play();p.playBtn.textContent='⏸';}else{p.audio.pause();p.playBtn.textContent='▶';} }
+        function seekAudio(e,audioId) { const p=audioPlayers[audioId]; if(!p||!p.audio.duration)return; const rect=e.currentTarget.getBoundingClientRect(); const percent=(rect.right-e.clientX)/rect.width; p.audio.currentTime=percent*p.audio.duration; }
+        function changeAudioVolume(audioId,value) { const p=audioPlayers[audioId]; if(p)p.audio.volume=value/100; }
+        function changeAudioSpeed(audioId) { const p=audioPlayers[audioId]; if(!p)return; const speeds=[1,1.25,1.5,2]; const currentIndex=speeds.indexOf(p.speed); p.speed=speeds[(currentIndex+1)%speeds.length]; p.audio.playbackRate=p.speed; document.getElementById(`audioSpeedBtn-${audioId}`).textContent=p.speed+'x'; }
+
+        loadRipples();
+    </script>
+</body>
+</html>

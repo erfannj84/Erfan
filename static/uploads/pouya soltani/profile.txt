@@ -1,0 +1,12 @@
+{
+  "username": "pouya soltani",
+  "password": "pbkdf2:sha256:1000000$JMEJmXAfCiaBmkEU$a289e5eb4c5d3068f897672b0468a9abf030b3309ba3d48dd2119482743ced44",
+  "approved": true,
+  "is_admin": false,
+  "phone": "09962350132",
+  "profile_pic": "",
+  "full_name": "سیکیم خیاری",
+  "field_of_study": "ملافه شویی",
+  "bio": "",
+  "show_phone": false
+}

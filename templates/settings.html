@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تنظیمات | Fums Dorm</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;700;900&display=swap');
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a0020 50%, #000010 100%);
+            font-family: 'Vazirmatn', sans-serif;
+            min-height: 100vh; color: white;
+            display: flex; justify-content: center; align-items: center; padding: 20px;
+        }
+        .particles { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+        .settings-box {
+            position: relative; z-index: 1;
+            background: rgba(255,255,255,0.03); backdrop-filter: blur(20px);
+            border: 1px solid rgba(131,56,236,0.3); border-radius: 20px;
+            padding: 40px; width: 90%; max-width: 580px;
+            box-shadow: 0 8px 32px rgba(131,56,236,0.2);
+            max-height: 90vh; overflow-y: auto;
+        }
+        h1 { text-align: center; margin-bottom: 30px; font-size: 1.8em; }
+        .flash { padding: 10px; border-radius: 10px; margin-bottom: 20px; text-align: center; }
+        .flash.error { background: rgba(255,0,0,0.2); color: #ff4444; }
+        .flash.success { background: rgba(0,255,0,0.2); color: #44ff44; }
+        .section { margin-bottom: 30px; padding-bottom: 25px; border-bottom: 1px solid rgba(131,56,236,0.15); }
+        .section:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+        .section-title { font-size: 1.1em; font-weight: 700; color: #b8b8b8; margin-bottom: 15px; }
+        .profile-pic-section { text-align: center; margin-bottom: 30px; }
+        .profile-pic { width: 100px; height: 100px; border-radius: 50%; object-fit: cover; border: 3px solid rgba(131,56,236,0.5); margin-bottom: 15px; }
+        .upload-btn { background: rgba(131,56,236,0.2); color: #b8b8b8; padding: 8px 20px; border-radius: 20px; cursor: pointer; border: 1px solid rgba(131,56,236,0.4); display: inline-block; }
+        .input-group { margin-bottom: 15px; }
+        .input-group label { display: block; margin-bottom: 6px; color: #888; font-size: 0.9em; }
+        .input-group input, .input-group textarea {
+            width: 100%; padding: 12px;
+            background: rgba(255,255,255,0.05); border: 2px solid rgba(131,56,236,0.3);
+            border-radius: 10px; color: white; font-size: 16px; font-family: 'Vazirmatn', sans-serif;
+            transition: all 0.3s;
+        }
+        .input-group textarea { resize: vertical; min-height: 80px; }
+        .input-group input:focus, .input-group textarea:focus { outline: none; border-color: #ff006e; }
+        .btn {
+            width: 100%; padding: 12px; background: linear-gradient(45deg, #8338ec, #ff006e);
+            border: none; border-radius: 10px; color: white; font-size: 16px; font-weight: bold;
+            cursor: pointer; font-family: 'Vazirmatn', sans-serif;
+        }
+        .nav-btns { display: flex; gap: 10px; margin-top: 20px; }
+        .btn-outline { flex: 1; padding: 10px; background: transparent; border: 1px solid rgba(131,56,236,0.4); border-radius: 10px; color: white; text-decoration: none; text-align: center; }
+
+        /* حریم خصوصی */
+        .radio-group { display: flex; flex-direction: column; gap: 10px; margin-bottom: 15px; }
+        .radio-group label { display: flex; align-items: center; gap: 8px; cursor: pointer; color: #b8b8b8; font-size: 0.95em; }
+        .radio-group input[type="radio"] { width: auto; accent-color: #8338ec; }
+        .viewer-search-wrapper { position: relative; margin-top: 10px; }
+        .viewer-search-wrapper input {
+            width: 100%; padding: 12px 14px;
+            background: rgba(255,255,255,0.05); border: 2px solid rgba(131,56,236,0.3);
+            border-radius: 10px; color: white; font-size: 15px; font-family: 'Vazirmatn', sans-serif;
+        }
+        .viewer-search-wrapper input:focus { outline: none; border-color: #ff006e; }
+        .search-results {
+            position: absolute; top: 100%; left: 0; right: 0;
+            background: #1a1a2e; border: 1px solid rgba(131,56,236,0.4);
+            border-radius: 0 0 10px 10px; max-height: 200px; overflow-y: auto;
+            z-index: 10; display: none;
+        }
+        .search-result-item {
+            display: flex; align-items: center; gap: 10px;
+            padding: 10px 14px; cursor: pointer; transition: background 0.2s;
+        }
+        .search-result-item:hover { background: rgba(131,56,236,0.2); }
+        .search-result-item img { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; }
+        .viewer-tag {
+            display: inline-flex; align-items: center; gap: 6px;
+            background: rgba(131,56,236,0.15); border: 1px solid rgba(131,56,236,0.3);
+            border-radius: 20px; padding: 5px 12px; font-size: 0.85em; margin: 4px;
+        }
+        .viewer-tag img { width: 20px; height: 20px; border-radius: 50%; object-fit: cover; }
+        .viewer-tag .remove { cursor: pointer; color: #ff4444; margin-right: 4px; }
+    </style>
+</head>
+<body>
+    <canvas class="particles" id="particleCanvas"></canvas>
+    <div class="settings-box">
+        <h1>⚙️ تنظیمات پروفایل</h1>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}{% for category, message in messages %}<div class="flash {{ category }}">{{ message }}</div>{% endfor %}{% endif %}
+        {% endwith %}
+
+        <!-- عکس پروفایل -->
+        <div class="profile-pic-section">
+            <img src="{{ url_for('static', filename='uploads/' + current_user.profile_pic) if current_user.profile_pic else 'https://via.placeholder.com/100/8338ec/ffffff?text=' + current_user.username[0].upper() }}" class="profile-pic" onerror="this.src='https://via.placeholder.com/100/8338ec/ffffff?text={{ current_user.username[0].upper() }}'">
+            <form method="POST" enctype="multipart/form-data">
+                <label class="upload-btn">📷 تغییر عکس<input type="file" name="profile_pic" accept="image/*" style="display:none;" onchange="this.form.submit()"></label>
+            </form>
+        </div>
+
+        <!-- اطلاعات پایه -->
+        <form method="POST">
+            <div class="section">
+                <div class="section-title">👤 اطلاعات شخصی</div>
+                <div class="input-group"><label>نام کاربری</label><input type="text" name="new_username" value="{{ current_user.username }}"></div>
+                <div class="input-group"><label>نام و نام خانوادگی</label><input type="text" name="full_name" value="{{ current_user.full_name }}"></div>
+                <div class="input-group"><label>رشته / شغل</label><input type="text" name="field_of_study" value="{{ current_user.field_of_study }}"></div>
+                <div class="input-group"><label>بیوگرافی</label><textarea name="bio">{{ current_user.bio }}</textarea></div>
+                <div class="input-group"><label>📱 شماره تلفن</label><input type="text" name="phone" value="{{ current_user.phone }}"></div>
+                <button type="submit" class="btn">💾 ذخیره اطلاعات</button>
+            </div>
+        </form>
+
+        <!-- مدیریت دید شماره تلفن -->
+        <div class="section">
+            <div class="section-title">🔒 حریم خصوصی شماره تلفن</div>
+            <div class="radio-group">
+                <label><input type="radio" name="phone_visibility" value="all" onchange="handleVisibilityChange('all')" {% if current_user.phone_visibility and current_user.phone_visibility.visibility == 'all' %}checked{% endif %}> 🌍 همه</label>
+                <label><input type="radio" name="phone_visibility" value="hidden" onchange="handleVisibilityChange('hidden')" {% if not current_user.phone_visibility or current_user.phone_visibility.visibility == 'hidden' %}checked{% endif %}> 🔒 هیچکس به جز:</label>
+            </div>
+            <div id="viewerSearchSection" style="display: {% if not current_user.phone_visibility or current_user.phone_visibility.visibility == 'hidden' %}block{% else %}none{% endif %};">
+                <div class="viewer-search-wrapper">
+                    <input type="text" id="viewerSearchInput" placeholder="جستجوی کاربر..." autocomplete="off">
+                    <div class="search-results" id="searchResults"></div>
+                </div>
+                <div id="viewerList" style="display: flex; flex-wrap: wrap; gap: 4px; margin-top: 10px;"></div>
+            </div>
+        </div>
+
+        <!-- تغییر رمز -->
+        <form method="POST">
+            <div class="section">
+                <div class="section-title">🔒 تغییر رمز عبور</div>
+                <div class="input-group"><label>رمز عبور فعلی</label><input type="password" name="current_password" required></div>
+                <div class="input-group"><label>رمز عبور جدید</label><input type="password" name="new_password" required></div>
+                <button type="submit" class="btn">🔐 تغییر رمز عبور</button>
+            </div>
+        </form>
+
+        <div class="nav-btns">
+            <a href="{{ url_for('home') }}" class="btn-outline">🏠 خانه</a>
+            <a href="{{ url_for('profile', username=current_user.username) }}" class="btn-outline">👤 پروفایل</a>
+            <a href="{{ url_for('logout') }}" class="btn-outline">🚪 خروج</a>
+        </div>
+    </div>
+
+    <script>
+        const canvas=document.getElementById('particleCanvas'),ctx=canvas.getContext('2d');
+        canvas.width=window.innerWidth;canvas.height=window.innerHeight;
+        const p=[];for(let i=0;i<50;i++)p.push({x:Math.random()*canvas.width,y:Math.random()*canvas.height,r:Math.random()*3,sx:(Math.random()-.5)*.5,sy:(Math.random()-.5)*.5});
+        function animate(){ctx.clearRect(0,0,canvas.width,canvas.height);p.forEach(a=>{ctx.beginPath();ctx.arc(a.x,a.y,a.r,0,Math.PI*2);ctx.fillStyle='rgba(131,56,236,0.5)';ctx.fill();a.x+=a.sx;a.y+=a.sy;if(a.x<0||a.x>canvas.width)a.sx*=-1;if(a.y<0||a.y>canvas.height)a.sy*=-1});requestAnimationFrame(animate)}
+        animate();
+        window.addEventListener('resize',()=>{canvas.width=window.innerWidth;canvas.height=window.innerHeight});
+
+        // ========== حریم خصوصی ==========
+        const viewerList = document.getElementById('viewerList');
+        const viewerSearchInput = document.getElementById('viewerSearchInput');
+        const searchResults = document.getElementById('searchResults');
+        const viewerSearchSection = document.getElementById('viewerSearchSection');
+        let searchTimeout;
+
+        // وضعیت فعلی
+        fetch('/settings/phone_visibility/get_status').then(r=>r.json()).then(data => {
+            const radio = document.querySelector(`input[name="phone_visibility"][value="${data.visibility}"]`);
+            if (radio) radio.checked = true;
+            viewerSearchSection.style.display = data.visibility === 'hidden' ? 'block' : 'none';
+        });
+
+        function handleVisibilityChange(type) {
+            const fd = new FormData(); fd.append('visibility', type);
+            fetch('/settings/phone_visibility/set', {method:'POST',body:fd}).then(r=>r.json()).then(d=>{
+                if(d.success){
+                    viewerSearchSection.style.display = type === 'hidden' ? 'block' : 'none';
+                    if (type === 'all') viewerList.innerHTML = '';
+                }
+            });
+        }
+
+        // بارگذاری لیست
+        function loadViewers() {
+            fetch('/settings/phone_visibility/get_viewers').then(r=>r.json()).then(viewers => {
+                viewerList.innerHTML = '';
+                viewers.forEach(v => {
+                    const tag = document.createElement('span');
+                    tag.className = 'viewer-tag';
+                    tag.innerHTML = `<img src="/static/uploads/${v.profile_pic || ''}" onerror="this.src='https://via.placeholder.com/20/8338ec/ffffff?text=${v.username[0].toUpperCase()}'"> ${v.username} <span class="remove" onclick="removeViewer(${v.id})">✕</span>`;
+                    viewerList.appendChild(tag);
+                });
+            });
+        }
+        loadViewers();
+
+        // جستجوی زنده
+        viewerSearchInput.addEventListener('input', function() {
+            clearTimeout(searchTimeout);
+            const q = this.value.trim();
+            if (q.length < 2) {
+                searchResults.style.display = 'none';
+                return;
+            }
+            searchTimeout = setTimeout(() => {
+                fetch(`/api/search_users?q=${encodeURIComponent(q)}`).then(r=>r.json()).then(users => {
+                    searchResults.innerHTML = '';
+                    if (users.length > 0) {
+                        users.forEach(u => {
+                            const div = document.createElement('div');
+                            div.className = 'search-result-item';
+                            div.innerHTML = `<img src="/static/uploads/${u.profile_pic || ''}" onerror="this.src='https://via.placeholder.com/30/8338ec/ffffff?text=${u.username[0].toUpperCase()}'"> <span>${u.username}</span>`;
+                            div.onclick = () => addViewer(u.username);
+                            searchResults.appendChild(div);
+                        });
+                        searchResults.style.display = 'block';
+                    } else {
+                        searchResults.style.display = 'none';
+                    }
+                });
+            }, 300);
+        });
+
+        // مخفی کردن نتایج با کلیک بیرون
+        document.addEventListener('click', function(e) {
+            if (!viewerSearchInput.contains(e.target) && !searchResults.contains(e.target)) {
+                searchResults.style.display = 'none';
+            }
+        });
+
+        function addViewer(username) {
+            const fd = new FormData(); fd.append('username', username);
+            fetch('/settings/phone_visibility/add_viewer', {method:'POST',body:fd}).then(r=>r.json()).then(d=>{
+                if(d.error) alert('❌ '+d.error);
+                else {
+                    viewerSearchInput.value = '';
+                    searchResults.style.display = 'none';
+                    loadViewers();
+                }
+            });
+        }
+
+        function removeViewer(viewerId) {
+            if(!confirm('حذف شود؟')) return;
+            fetch(`/settings/phone_visibility/remove_viewer/${viewerId}`, {method:'POST'}).then(r=>r.json()).then(d=>{if(d.success)loadViewers();});
+        }
+    </script>
+</body>
+</html>

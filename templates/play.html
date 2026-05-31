@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ movie.original_name }} | Fums Dorm</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;700&display=swap');
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: #000; font-family: 'Vazirmatn', sans-serif; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+        .top-bar { position: absolute; top: 0; left: 0; right: 0; z-index: 10; display: flex; align-items: center; gap: 15px; padding: 15px 20px; background: linear-gradient(to bottom, rgba(0,0,0,0.7), transparent); }
+        .back-btn { color: white; text-decoration: none; font-size: 1.5em; line-height: 1; opacity: 0.8; }
+        .video-title { color: white; font-size: 1em; font-weight: 500; text-shadow: 0 1px 3px rgba(0,0,0,0.5); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .video-container { flex: 1; display: flex; align-items: center; justify-content: center; width: 100%; position: relative; background: #000; }
+        video { max-width: 100%; max-height: 100%; width: auto; height: auto; background: #000; }
+        .comments-drawer { position: absolute; bottom: 0; left: 0; right: 0; background: rgba(0,0,0,0.9); backdrop-filter: blur(15px); border-top: 1px solid rgba(131,56,236,0.3); max-height: 40vh; overflow-y: auto; padding: 15px; z-index: 5; transform: translateY(100%); transition: transform 0.3s ease; }
+        .comments-drawer.open { transform: translateY(0); }
+        .toggle-comments { position: absolute; bottom: 10px; right: 10px; z-index: 6; background: rgba(0,0,0,0.7); color: white; border: 1px solid rgba(255,255,255,0.3); border-radius: 20px; padding: 8px 16px; font-size: 0.85em; cursor: pointer; font-family: 'Vazirmatn', sans-serif; }
+        .comment-form { display: flex; gap: 8px; margin-bottom: 12px; }
+        .comment-form input { flex: 1; padding: 10px 14px; background: rgba(255,255,255,0.06); border: 1px solid rgba(131,56,236,0.25); border-radius: 25px; color: white; font-size: 0.85em; font-family: 'Vazirmatn', sans-serif; }
+        .comment-form input:focus { outline: none; border-color: #ff006e; }
+        .comment-form button { padding: 10px 18px; background: linear-gradient(45deg, #8338ec, #ff006e); border: none; border-radius: 25px; color: white; font-weight: bold; cursor: pointer; font-size: 0.85em; font-family: 'Vazirmatn', sans-serif; }
+        .comment-item { display: flex; align-items: flex-start; gap: 10px; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 0.85em; }
+        .comment-item img { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; border: 1px solid rgba(131,56,236,0.4); flex-shrink: 0; }
+        .username { color: #b8b8b8; font-weight: 600; text-decoration: none; }
+        .text { color: #ddd; word-break: break-word; }
+        .reply-btn { background: none; border: none; color: #888; font-size: 0.75em; cursor: pointer; padding: 0; margin-top: 3px; }
+        .reply-section { margin-left: 15px; border-left: 2px solid rgba(131,56,236,0.3); padding-left: 10px; margin-top: 6px; }
+        .delete-comment { color: #ff4444; text-decoration: none; font-size: 0.8em; opacity: 0.6; }
+        .no-comments { color: #666; text-align: center; padding: 20px; font-size: 0.9em; }
+        .comments-drawer::-webkit-scrollbar { width: 4px; }
+        .comments-drawer::-webkit-scrollbar-thumb { background: rgba(131,56,236,0.3); border-radius: 2px; }
+    </style>
+</head>
+<body>
+    <div class="top-bar">
+        <a href="{{ url_for('home') }}" class="back-btn">✕</a>
+        <div class="video-title">{{ movie.original_name }}</div>
+    </div>
+    <div class="video-container">
+        <video controls autoplay playsinline>
+            <source src="{{ url_for('static', filename='uploads/' + movie.uploader_id + '/' + movie.filename) }}" type="video/mp4">
+        </video>
+        
+        <button class="toggle-comments" onclick="toggleComments()">💬 کامنت‌ها (<span id="commentCount">0</span>)</button>
+        
+        <div class="comments-drawer" id="commentsDrawer">
+            <form method="POST" action="{{ url_for('add_comment', movie_id=movie.id) }}" class="comment-form">
+                <input type="text" name="text" placeholder="نظرت رو بنویس..." maxlength="500" required>
+                <button type="submit">💬</button>
+            </form>
+            
+            <div id="commentsList">
+                <div class="no-comments">در حال بارگذاری...</div>
+            </div>
+        </div>
+    </div>
+    <script>
+        const movieId = {{ movie.id }};
+        const currentUser = "{{ current_user.username }}";
+        const isAdmin = {{ 'true' if current_user.is_admin else 'false' }};
+
+        function toggleComments() {
+            const drawer = document.getElementById('commentsDrawer');
+            drawer.classList.toggle('open');
+            if (drawer.classList.contains('open')) {
+                loadComments();
+            }
+        }
+
+        function escapeHtml(text) {
+            const map = {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;'};
+            return String(text).replace(/[&<>"']/g, m => map[m]);
+        }
+
+        async function loadComments() {
+            try {
+                const resp = await fetch(`/api/movie/${movieId}/comments`);
+                const comments = await resp.json();
+                const list = document.getElementById('commentsList');
+                document.getElementById('commentCount').textContent = comments.length;
+                
+                if (comments.length === 0) {
+                    list.innerHTML = '<div class="no-comments">هنوز کامنتی نیست. اولین نفر باش!</div>';
+                    return;
+                }
+                
+                let html = '';
+                const topComments = comments.filter(c => !c.parent_id);
+                
+                topComments.forEach(comment => {
+                    html += renderComment(comment, comments);
+                });
+                
+                list.innerHTML = html;
+            } catch(e) {
+                document.getElementById('commentsList').innerHTML = '<div class="no-comments">خطا در بارگذاری کامنت‌ها</div>';
+            }
+        }
+
+        function renderComment(comment, allComments) {
+            const replies = allComments.filter(c => c.parent_id === comment.id);
+            let html = `
+                <div class="comment-item">
+                    <a href="/profile/${comment.user_id}">
+                        <img src="/static/uploads/${comment.profile_pic || ''}" onerror="this.src='https://via.placeholder.com/30/8338ec/ffffff?text=${(comment.user_id[0]||'').toUpperCase()}'">
+                    </a>
+                    <div style="flex:1;min-width:0;">
+                        <a href="/profile/${comment.user_id}" class="username">${escapeHtml(comment.user_id)}</a>
+                        <div class="text">${escapeHtml(comment.text)}</div>
+                        <button onclick="showReplyForm(${comment.id})" class="reply-btn">↩ پاسخ</button>
+                        <form method="POST" action="/comment/${movieId}" id="reply-form-${comment.id}" class="comment-form" style="display:none;margin-top:5px;">
+                            <input type="hidden" name="parent_id" value="${comment.id}">
+                            <input type="text" name="text" placeholder="پاسخ..." maxlength="500" required>
+                            <button type="submit">↩</button>
+                        </form>
+            `;
+            
+            if (replies.length > 0) {
+                html += '<div class="reply-section">';
+                replies.forEach(reply => {
+                    html += `
+                        <div class="comment-item" style="padding:6px 0;">
+                            <a href="/profile/${reply.user_id}">
+                                <img src="/static/uploads/${reply.profile_pic || ''}" style="width:24px;height:24px;" onerror="this.src='https://via.placeholder.com/24/8338ec/ffffff?text=${(reply.user_id[0]||'').toUpperCase()}'">
+                            </a>
+                            <div style="flex:1;min-width:0;">
+                                <a href="/profile/${reply.user_id}" class="username" style="font-size:0.9em;">${escapeHtml(reply.user_id)}</a>
+                                <div class="text" style="font-size:0.85em;">${escapeHtml(reply.text)}</div>
+                            </div>
+                            ${(reply.user_id === currentUser || isAdmin) ? `<a href="/delete_comment/${reply.id}" class="delete-comment" onclick="return confirm('کامنت حذف بشه؟')">✕</a>` : ''}
+                        </div>
+                    `;
+                });
+                html += '</div>';
+            }
+            
+            html += `
+                    </div>
+                    ${(comment.user_id === currentUser || isAdmin) ? `<a href="/delete_comment/${comment.id}" class="delete-comment" onclick="return confirm('کامنت حذف بشه؟')">✕</a>` : ''}
+                </div>
+            `;
+            
+            return html;
+        }
+
+        function showReplyForm(commentId) {
+            const form = document.getElementById(`reply-form-${commentId}`);
+            if (form.style.display === 'none') {
+                form.style.display = 'flex';
+                form.querySelector('input[type="text"]').focus();
+            } else {
+                form.style.display = 'none';
+            }
+        }
+
+        // لود اولیه
+        loadComments();
+    </script>
+</body>
+</html>

@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مشکلات کاربران | پنل ادمین</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;700;900&display=swap');
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: linear-gradient(135deg, #0a0a0a, #1a0020); font-family: 'Vazirmatn', sans-serif; min-height: 100vh; color: white; }
+        .particles { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+        .container { position: relative; z-index: 1; max-width: 1100px; margin: 0 auto; padding: 30px 20px; }
+        .header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; margin-bottom: 30px; }
+        .back-btn { color: #8338ec; text-decoration: none; padding: 10px 20px; background: rgba(131,56,236,0.15); border: 1px solid rgba(131,56,236,0.3); border-radius: 10px; transition: 0.3s; }
+        .back-btn:hover { background: rgba(131,56,236,0.3); }
+        h1 { font-size: 1.8em; color: #ffa500; }
+
+        .reports-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px; }
+        .report-card {
+            background: rgba(255,255,255,0.03); backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,165,0,0.3); border-radius: 16px; padding: 20px;
+            cursor: pointer; transition: all 0.3s;
+        }
+        .report-card:hover { border-color: #ffa500; transform: translateY(-5px); box-shadow: 0 10px 30px rgba(255,165,0,0.2); }
+        .report-card .room-badge {
+            display: inline-block; background: rgba(255,165,0,0.2); color: #ffa500;
+            padding: 4px 12px; border-radius: 20px; font-size: 0.8em; margin-bottom: 10px;
+        }
+        .report-card .user-info { font-size: 0.9em; color: #b8b8b8; margin-bottom: 8px; }
+        .report-card .desc { color: #ccc; line-height: 1.6; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+        .report-card .status {
+            display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 0.8em; font-weight: 600; margin-top: 10px;
+        }
+        .status-pending { background: rgba(255,165,0,0.2); color: #ffa500; }
+        .status-accepted { background: rgba(0,255,0,0.15); color: #44ff44; }
+        .status-rejected { background: rgba(255,0,0,0.15); color: #ff4444; }
+
+        /* مودال */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.85); z-index: 999;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .modal {
+            background: #1a1a2e; border: 1px solid rgba(131,56,236,0.5);
+            border-radius: 24px; padding: 30px; width: 90%; max-width: 550px;
+            max-height: 85vh; overflow-y: auto; position: relative;
+        }
+        .modal img { width: 100%; border-radius: 12px; margin: 15px 0; cursor: pointer; }
+        .modal h2 { color: #ffa500; margin-bottom: 10px; }
+        .modal .desc { color: #ccc; line-height: 1.7; margin-bottom: 15px; }
+        .modal .meta { color: #888; font-size: 0.85em; margin-bottom: 20px; }
+        .modal .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 15px; }
+        .btn-accept, .btn-reject, .btn-close {
+            flex: 1; padding: 12px 15px; border: none; border-radius: 12px; font-weight: bold;
+            cursor: pointer; font-family: 'Vazirmatn', sans-serif; font-size: 0.95em; transition: 0.3s;
+        }
+        .btn-accept { background: #2d7d46; color: white; }
+        .btn-accept:hover { background: #3c9d5e; }
+        .btn-reject { background: #9e3a3a; color: white; }
+        .btn-reject:hover { background: #c44; }
+        .btn-close { background: rgba(255,255,255,0.1); color: #ccc; }
+        .btn-close:hover { background: rgba(255,255,255,0.2); }
+
+        .empty { text-align: center; color: #888; padding: 50px; font-size: 1.2em; }
+        .lightbox-img { cursor: zoom-in; }
+    </style>
+</head>
+<body>
+    <canvas class="particles" id="particleCanvas"></canvas>
+    <div class="container">
+        <div class="header">
+            <h1>⚠️ مشکلات کاربران</h1>
+            <a href="{{ url_for('admin_panel') }}" class="back-btn">⬅ بازگشت به پنل ادمین</a>
+        </div>
+
+        {% if all_reports %}
+        <div class="reports-grid">
+            {% for report in all_reports %}
+            <div class="report-card" onclick="openProblem({{ report.id }})">
+                <div class="room-badge">🚪 {{ report.room_id }}</div>
+                <div class="user-info">👤 {{ report.user_id }} • {{ report.timestamp[:16] if report.timestamp else '' }}</div>
+                <div class="desc">{{ report.description }}</div>
+                <span class="status {% if report.status == 'pending' %}status-pending{% elif report.status == 'accepted' %}status-accepted{% else %}status-rejected{% endif %}">
+                    {% if report.status == 'pending' %}⏳ در انتظار{% elif report.status == 'accepted' %}✅ بررسی شد{% else %}❌ رد شد{% endif %}
+                </span>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty">✅ هیچ گزارشی ثبت نشده است.</div>
+        {% endif %}
+    </div>
+
+    <!-- مودال -->
+    <div class="modal-overlay" id="modalOverlay" style="display: none;">
+        <div class="modal" id="modalContent">
+            <p style="text-align:center;color:#888;">در حال بارگذاری...</p>
+        </div>
+    </div>
+
+    <script>
+        const canvas=document.getElementById('particleCanvas'),ctx=canvas.getContext('2d');
+        canvas.width=window.innerWidth;canvas.height=window.innerHeight;
+        const p=[];for(let i=0;i<50;i++)p.push({x:Math.random()*canvas.width,y:Math.random()*canvas.height,r:Math.random()*3,sx:(Math.random()-.5)*.5,sy:(Math.random()-.5)*.5});
+        function animate(){ctx.clearRect(0,0,canvas.width,canvas.height);p.forEach(a=>{ctx.beginPath();ctx.arc(a.x,a.y,a.r,0,Math.PI*2);ctx.fillStyle='rgba(255,165,0,0.4)';ctx.fill();a.x+=a.sx;a.y+=a.sy;if(a.x<0||a.x>canvas.width)a.sx*=-1;if(a.y<0||a.y>canvas.height)a.sy*=-1});requestAnimationFrame(animate)}
+        animate();
+
+        function openProblem(reportId) {
+            const overlay = document.getElementById('modalOverlay');
+            const content = document.getElementById('modalContent');
+            overlay.style.display = 'flex';
+            content.innerHTML = '<p style="text-align:center;color:#888;">در حال بارگذاری...</p>';
+            
+            fetch(`/admin/problem/${reportId}/json`)
+                .then(r => r.json())
+                .then(data => {
+                    if (data.error) {
+                        content.innerHTML = `<p style="color:#ff4444;text-align:center;">${data.error}</p>`;
+                        return;
+                    }
+                    content.innerHTML = `
+                        <h2>🚪 ${escapeHtml(data.room_name)}</h2>
+                        <div class="meta">
+                            👤 ${escapeHtml(data.username)} • ${escapeHtml(data.timestamp)}
+                            <span class="status ${data.status === 'pending' ? 'status-pending' : data.status === 'accepted' ? 'status-accepted' : 'status-rejected'}" style="margin-right: 8px;">
+                                ${data.status === 'pending' ? '⏳ در انتظار' : data.status === 'accepted' ? '✅ بررسی شد' : '❌ رد شد'}
+                            </span>
+                        </div>
+                        <div class="desc">${escapeHtml(data.description)}</div>
+                        ${data.image ? `<img src="${data.image}" class="lightbox-img" onclick="window.open(this.src)" alt="عکس گزارش">` : ''}
+                        ${data.admin_response ? `<div style="background: rgba(255,255,255,0.05); border-radius: 10px; padding: 12px; margin: 15px 0; color: #ffa500;">📢 ${escapeHtml(data.admin_response)}</div>` : ''}
+                        ${data.status === 'pending' ? `
+                        <form method="POST" action="/admin/problem/${reportId}/respond" class="actions">
+                            <button type="submit" name="action" value="accept" class="btn-accept">✅ پذیرش و پیگیری</button>
+                            <button type="submit" name="action" value="reject" class="btn-reject">❌ رد مشکل</button>
+                            <button type="button" class="btn-close" onclick="closeModal()">بستن</button>
+                        </form>
+                        ` : `
+                        <button class="btn-close" onclick="closeModal()" style="width:100%;margin-top:10px;">بستن</button>
+                        `}
+                    `;
+                })
+                .catch(() => {
+                    content.innerHTML = '<p style="color:#ff4444;text-align:center;">خطا در بارگذاری اطلاعات</p>';
+                });
+        }
+
+        function closeModal() {
+            document.getElementById('modalOverlay').style.display = 'none';
+        }
+
+        document.getElementById('modalOverlay').addEventListener('click', function(e) {
+            if (e.target === this) closeModal();
+        });
+
+        function escapeHtml(text) {
+            const map = {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;'};
+            return String(text).replace(/[&<>"']/g, m => map[m]);
+        }
+    </script>
+</body>
+</html>

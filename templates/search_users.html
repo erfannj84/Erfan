@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>جستجوی کاربران | Fums Dorm</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;700;900&display=swap');
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a0020 50%, #000010 100%);
+            font-family: 'Vazirmatn', sans-serif;
+            min-height: 100vh; color: white;
+        }
+        .particles { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+        .container { position: relative; z-index: 1; max-width: 600px; margin: 0 auto; padding: 20px; }
+        .header {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 15px 0; margin-bottom: 20px;
+            border-bottom: 1px solid rgba(131,56,236,0.3);
+        }
+        .back-btn {
+            color: #8338ec; text-decoration: none; padding: 8px 16px;
+            border-radius: 10px; background: rgba(131,56,236,0.15);
+            border: 1px solid rgba(131,56,236,0.3); transition: all 0.3s;
+        }
+        .back-btn:hover { background: rgba(131,56,236,0.3); }
+        .page-title { font-size: 1.4em; font-weight: 700; }
+
+        .search-form { margin-bottom: 30px; }
+        .search-input {
+            width: 100%; padding: 14px 20px;
+            background: rgba(255,255,255,0.04); border: 2px solid rgba(131,56,236,0.25);
+            border-radius: 15px; color: white; font-size: 16px;
+            font-family: 'Vazirmatn', sans-serif; backdrop-filter: blur(10px);
+            transition: all 0.3s;
+        }
+        .search-input:focus { outline: none; border-color: #ff006e; box-shadow: 0 0 25px rgba(255,0,110,0.25); }
+        .search-input::placeholder { color: #666; }
+
+        .user-list { display: flex; flex-direction: column; gap: 8px; }
+        .user-item {
+            display: flex; align-items: center; gap: 12px;
+            padding: 14px 18px; border-radius: 15px;
+            background: rgba(255,255,255,0.03); border: 1px solid rgba(131,56,236,0.15);
+            text-decoration: none; color: white; transition: all 0.3s;
+        }
+        .user-item:hover {
+            background: rgba(131,56,236,0.1); border-color: rgba(255,0,110,0.4);
+            transform: translateX(-5px);
+        }
+        .user-item img { width: 45px; height: 45px; border-radius: 50%; object-fit: cover; border: 2px solid rgba(131,56,236,0.4); }
+        .user-info { flex: 1; }
+        .user-info .name { font-weight: 700; font-size: 1em; }
+        .user-info .phone { font-size: 0.8em; color: #888; margin-top: 3px; }
+        .user-item .arrow { color: #666; font-size: 1.2em; }
+        .no-result { text-align: center; padding: 40px; color: #888; font-size: 1.1em; }
+        .result-count { color: #888; margin-bottom: 15px; font-size: 0.9em; }
+    </style>
+</head>
+<body>
+    <canvas class="particles" id="particleCanvas"></canvas>
+    <div class="container">
+        <div class="header">
+            <a href="{{ url_for('home') }}" class="back-btn">⬅ بازگشت</a>
+            <span class="page-title">🔍 جستجوی کاربران</span>
+            <div></div>
+        </div>
+
+        <form class="search-form" method="GET" action="{{ url_for('search_users') }}">
+            <input type="text" name="q" class="search-input" placeholder="نام کاربری رو بنویس..." value="{{ query }}" autofocus>
+        </form>
+
+        {% if query %}
+            <div class="result-count">{{ users|length }} نتیجه پیدا شد</div>
+            <div class="user-list">
+                {% if users %}
+                    {% for user in users %}
+                    <a href="{{ url_for('profile', username=user.username) }}" class="user-item">
+                        <img src="{{ url_for('static', filename='uploads/' + user.profile_pic) if user.profile_pic else 'https://via.placeholder.com/45/8338ec/ffffff?text=' + user.username[0].upper() }}" 
+                             onerror="this.src='https://via.placeholder.com/45/8338ec/ffffff?text={{ user.username[0].upper() }}'">
+                        <div class="user-info">
+                            <div class="name">{{ user.username }}</div>
+                            {% if user.phone %}<div class="phone">📱 {{ user.phone }}</div>{% endif %}
+                        </div>
+                        <span class="arrow">›</span>
+                    </a>
+                    {% endfor %}
+                {% else %}
+                    <div class="no-result">😕 کاربری با این نام پیدا نشد!</div>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+    <script>
+        const canvas = document.getElementById('particleCanvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+        const particles = [];
+        for (let i = 0; i < 50; i++) particles.push({ x: Math.random()*canvas.width, y: Math.random()*canvas.height, radius: Math.random()*3, speedX: (Math.random()-0.5)*0.5, speedY: (Math.random()-0.5)*0.5 });
+        function animate() {
+            ctx.clearRect(0,0,canvas.width,canvas.height);
+            particles.forEach(p => {
+                ctx.beginPath(); ctx.arc(p.x,p.y,p.radius,0,Math.PI*2);
+                ctx.fillStyle = `rgba(131,56,236,0.5)`; ctx.fill();
+                p.x += p.speedX; p.y += p.speedY;
+                if (p.x<0 || p.x>canvas.width) p.speedX *= -1;
+                if (p.y<0 || p.y>canvas.height) p.speedY *= -1;
+            });
+            requestAnimationFrame(animate);
+        }
+        animate();
+        window.addEventListener('resize', () => { canvas.width = window.innerWidth; canvas.height = window.innerHeight; });
+    </script>
+</body>
+</html>

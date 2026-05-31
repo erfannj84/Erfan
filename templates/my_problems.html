@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>پیگیری مشکلات | {{ room.name }} | Fums Dorm</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;700;900&display=swap');
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a0020 50%, #000010 100%);
+            font-family: 'Vazirmatn', sans-serif;
+            min-height: 100vh; color: white; padding: 20px;
+        }
+        .particles { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+        .container { position: relative; z-index: 1; max-width: 800px; margin: 0 auto; }
+        .header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; margin-bottom: 30px; padding-bottom: 15px; border-bottom: 1px solid rgba(255,165,0,0.3); }
+        .back-btn { color: #ffa500; text-decoration: none; padding: 10px 20px; background: rgba(255,165,0,0.1); border: 1px solid rgba(255,165,0,0.3); border-radius: 10px; font-size: 0.9em; transition: all 0.3s; }
+        .back-btn:hover { background: rgba(255,165,0,0.2); }
+        h1 { font-size: 1.5em; color: #ffa500; }
+        .room-badge { display: inline-block; background: rgba(255,165,0,0.15); border: 1px solid rgba(255,165,0,0.4); color: #ffa500; padding: 6px 16px; border-radius: 20px; font-size: 0.9em; margin-bottom: 20px; }
+
+        .report-card {
+            background: rgba(255,255,255,0.02); backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,165,0,0.2); border-radius: 16px;
+            padding: 20px; margin-bottom: 15px; transition: all 0.3s;
+        }
+        .report-card:hover { border-color: rgba(255,165,0,0.5); }
+        .report-header { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+        .report-date { color: #888; font-size: 0.8em; }
+        .report-desc { color: #ccc; line-height: 1.7; margin-bottom: 12px; font-size: 0.95em; }
+        .report-image { width: 100%; max-width: 300px; border-radius: 12px; margin-bottom: 12px; cursor: pointer; }
+
+        .status-badge {
+            display: inline-block; padding: 6px 14px; border-radius: 20px;
+            font-size: 0.8em; font-weight: 700;
+        }
+        .status-pending { background: rgba(255,165,0,0.2); color: #ffa500; border: 1px solid rgba(255,165,0,0.4); }
+        .status-accepted { background: rgba(0,255,0,0.15); color: #44ff44; border: 1px solid rgba(0,255,0,0.4); }
+        .status-rejected { background: rgba(255,0,0,0.15); color: #ff4444; border: 1px solid rgba(255,0,0,0.4); }
+
+        .response-box {
+            background: rgba(255,255,255,0.04); border-left: 3px solid #ffa500;
+            border-radius: 0 10px 10px 0; padding: 14px 16px; margin-top: 12px;
+            color: #ddd; font-size: 0.9em; line-height: 1.6;
+        }
+        .response-box.accepted { border-left-color: #44ff44; background: rgba(0,255,0,0.05); }
+        .response-box.rejected { border-left-color: #ff4444; background: rgba(255,0,0,0.05); }
+
+        .delete-btn {
+            background: rgba(255,0,0,0.15); border: 1px solid rgba(255,0,0,0.4);
+            color: #ff4444; padding: 6px 14px; border-radius: 8px;
+            cursor: pointer; font-size: 0.8em; text-decoration: none;
+            transition: all 0.3s; display: inline-block;
+        }
+        .delete-btn:hover { background: rgba(255,0,0,0.3); }
+
+        .flash { padding: 12px 18px; border-radius: 10px; margin-bottom: 20px; text-align: center; }
+        .flash.success { background: rgba(0,255,0,0.15); border: 1px solid rgba(0,255,0,0.4); color: #44ff44; }
+        .flash.error { background: rgba(255,0,0,0.15); border: 1px solid rgba(255,0,0,0.4); color: #ff4444; }
+        .flash.info { background: rgba(255,165,0,0.15); border: 1px solid rgba(255,165,0,0.4); color: #ffa500; }
+
+        .empty { text-align: center; padding: 50px; color: #888; font-size: 1.1em; }
+
+        /* لایت‌باکس عکس */
+        .lightbox { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.95); z-index: 999; align-items: center; justify-content: center; }
+        .lightbox img { max-width: 90%; max-height: 90%; border-radius: 10px; }
+        .lightbox .close { position: absolute; top: 20px; right: 20px; color: white; font-size: 2em; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <canvas class="particles" id="particleCanvas"></canvas>
+    <div class="container">
+        <div class="header">
+            <h1>📋 پیگیری مشکلات</h1>
+            <a href="{{ url_for('room_detail', room_id=room.id) }}" class="back-btn">⬅ بازگشت به اتاق</a>
+        </div>
+        <div class="room-badge">🚪 {{ room.name }}</div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="flash {{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        {% if reports %}
+            {% for report in reports %}
+            <div class="report-card">
+                <div class="report-header">
+                    <span class="report-date">📅 {{ report.timestamp[:19] if report.timestamp else 'بدون تاریخ' }}</span>
+                    {% if report.status == 'pending' %}
+                    <span class="status-badge status-pending">⏳ در انتظار بررسی</span>
+                    {% elif report.status == 'accepted' %}
+                    <span class="status-badge status-accepted">✅ بررسی و تأیید شد</span>
+                    {% else %}
+                    <span class="status-badge status-rejected">❌ رد شد</span>
+                    {% endif %}
+                </div>
+                <div class="report-desc">{{ report.description }}</div>
+                {% if report.image %}
+                <img src="{{ url_for('static', filename='uploads/problems/' + report.image) }}" class="report-image" onclick="openLightbox(this.src)" alt="عکس گزارش">
+                {% endif %}
+                
+                {% if report.admin_response %}
+                <div class="response-box {% if report.status == 'accepted' %}accepted{% elif report.status == 'rejected' %}rejected{% endif %}">
+                    <strong>📢 پاسخ مدیریت:</strong><br>
+                    {{ report.admin_response }}
+                </div>
+                {% endif %}
+
+                <div style="margin-top: 12px; text-align: left;">
+                    <a href="{{ url_for('delete_problem', room_id=room.id, report_id=report.id) }}" class="delete-btn" onclick="return confirm('این گزارش حذف شود؟')">🗑 حذف گزارش</a>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+        <div class="empty">😕 هیچ گزارشی برای نمایش وجود ندارد.</div>
+        {% endif %}
+    </div>
+
+    <!-- لایت‌باکس -->
+    <div class="lightbox" id="lightbox" onclick="this.style.display='none'">
+        <span class="close">&times;</span>
+        <img src="" alt="عکس گزارش">
+    </div>
+
+    <script>
+        const canvas=document.getElementById('particleCanvas'),ctx=canvas.getContext('2d');
+        canvas.width=window.innerWidth;canvas.height=window.innerHeight;
+        const p=[];for(let i=0;i<40;i++)p.push({x:Math.random()*canvas.width,y:Math.random()*canvas.height,r:Math.random()*3,sx:(Math.random()-.5)*.5,sy:(Math.random()-.5)*.5});
+        function animate(){ctx.clearRect(0,0,canvas.width,canvas.height);p.forEach(a=>{ctx.beginPath();ctx.arc(a.x,a.y,a.r,0,Math.PI*2);ctx.fillStyle='rgba(255,165,0,0.4)';ctx.fill();a.x+=a.sx;a.y+=a.sy;if(a.x<0||a.x>canvas.width)a.sx*=-1;if(a.y<0||a.y>canvas.height)a.sy*=-1});requestAnimationFrame(animate)}
+        animate();
+
+        function openLightbox(src) {
+            const lb = document.getElementById('lightbox');
+            lb.querySelector('img').src = src;
+            lb.style.display = 'flex';
+        }
+    </script>
+</body>
+</html>

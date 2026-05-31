@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مدیریت کلاس‌ها | Fums Dorm</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;700;900&display=swap');
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a0020 50%, #000010 100%);
+            font-family: 'Vazirmatn', sans-serif;
+            min-height: 100vh; color: white;
+        }
+        .particles { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+        .container { position: relative; z-index: 1; max-width: 1200px; margin: 0 auto; padding: 20px; }
+
+        .main-header {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 15px 0; margin-bottom: 20px;
+            border-bottom: 1px solid rgba(255,0,110,0.3);
+            flex-wrap: wrap; gap: 10px;
+        }
+        .back-btn {
+            color: #ff4da6; text-decoration: none; padding: 8px 16px;
+            border-radius: 10px; background: rgba(255,0,110,0.15);
+            border: 1px solid rgba(255,0,110,0.3); transition: all 0.3s;
+        }
+        .back-btn:hover { background: rgba(255,0,110,0.3); }
+        .page-title { font-size: 1.8em; font-weight: 900; color: #ff006e; }
+
+        .tabs {
+            display: flex; gap: 5px; margin-bottom: 30px;
+            background: rgba(255,255,255,0.03); backdrop-filter: blur(10px);
+            border-radius: 15px; padding: 5px;
+        }
+        .tab {
+            flex: 1; padding: 14px 20px; text-align: center;
+            border-radius: 12px; cursor: pointer; font-weight: 700;
+            font-size: 1.1em; transition: all 0.3s; color: #888;
+        }
+        .tab.active {
+            background: linear-gradient(45deg, #ff006e, #ff4da6);
+            color: white; box-shadow: 0 5px 20px rgba(255,0,110,0.3);
+        }
+        .tab:hover:not(.active) { color: white; background: rgba(255,255,255,0.05); }
+
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        /* استایل‌های بخش ادمین */
+        .admin-section {
+            background: rgba(255,255,255,0.03); backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,0,110,0.3); border-radius: 15px;
+            padding: 25px; margin-bottom: 30px;
+        }
+        .admin-section h3 { color: #ff006e; margin-bottom: 20px; font-size: 1.2em; }
+        .form-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px; margin-bottom: 15px;
+        }
+        .form-group { display: flex; flex-direction: column; gap: 6px; }
+        .form-group label { color: #b8b8b8; font-size: 0.9em; }
+        .form-group input, .form-group select {
+            padding: 12px 15px; background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,0,110,0.3); border-radius: 10px;
+            color: white; font-family: 'Vazirmatn', sans-serif; font-size: 0.95em;
+        }
+        .form-group input:focus, .form-group select:focus {
+            outline: none; border-color: #ff006e;
+            box-shadow: 0 0 15px rgba(255,0,110,0.2);
+        }
+        .btn-submit {
+            padding: 12px 30px; background: linear-gradient(45deg, #ff006e, #ff4da6);
+            border: none; border-radius: 10px; color: white; font-weight: bold;
+            cursor: pointer; font-family: 'Vazirmatn', sans-serif; font-size: 1em;
+            transition: all 0.3s;
+        }
+        .btn-submit:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(255,0,110,0.4); }
+
+        /* جدول کلاس‌ها */
+        .classes-table {
+            width: 100%; border-collapse: collapse;
+            background: rgba(255,255,255,0.02); backdrop-filter: blur(10px);
+            border-radius: 15px; overflow: hidden;
+            border: 1px solid rgba(255,0,110,0.2);
+        }
+        .classes-table th {
+            background: rgba(255,0,110,0.15); padding: 14px 12px;
+            text-align: right; font-weight: 700; color: #ff4da6; font-size: 0.9em;
+        }
+        .classes-table td {
+            padding: 12px; border-top: 1px solid rgba(255,0,110,0.1);
+            font-size: 0.9em;
+        }
+        .classes-table tr:hover td { background: rgba(255,0,110,0.05); }
+
+        .status-badge {
+            display: inline-block; padding: 4px 12px; border-radius: 20px;
+            font-size: 0.8em; font-weight: 600;
+        }
+        .status-active { background: rgba(0,255,0,0.15); color: #44ff44; border: 1px solid rgba(0,255,0,0.3); }
+        .status-cancelled { background: rgba(255,0,0,0.15); color: #ff4444; border: 1px solid rgba(255,0,0,0.3); }
+
+        .btn-delete {
+            background: rgba(255,0,0,0.2); color: #ff4444; border: 1px solid rgba(255,0,0,0.3);
+            padding: 4px 10px; border-radius: 6px; cursor: pointer; font-size: 0.8em;
+            text-decoration: none; transition: all 0.3s;
+        }
+        .btn-delete:hover { background: rgba(255,0,0,0.4); }
+
+        /* کارت‌های گروه‌های کلاسی */
+        .groups-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        .group-card {
+            background: rgba(255,255,255,0.03); backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,0,110,0.2); border-radius: 16px;
+            padding: 20px; transition: all 0.3s;
+        }
+        .group-card:hover { border-color: #ff006e; transform: translateY(-3px); box-shadow: 0 10px 25px rgba(255,0,110,0.2); }
+        .group-card h3 { font-size: 1.2em; margin-bottom: 10px; color: #ff4da6; }
+        .group-card .entry-info { color: #888; font-size: 0.9em; margin-bottom: 15px; }
+        .members-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+        .member-tag {
+            background: rgba(255,255,255,0.05); border: 1px solid rgba(255,0,110,0.2);
+            border-radius: 20px; padding: 4px 12px; font-size: 0.85em;
+            display: flex; align-items: center; gap: 6px;
+        }
+        .member-tag img { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; }
+        .rep-star { color: gold; cursor: pointer; }
+        .remove-member { color: #ff4444; cursor: pointer; margin-right: 4px; }
+
+        /* جستجوی اعضا */
+        .search-wrapper { position: relative; margin-bottom: 10px; }
+        .search-wrapper input {
+            width: 100%; padding: 10px 14px; background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,0,110,0.3); border-radius: 10px;
+            color: white; font-family: 'Vazirmatn', sans-serif;
+        }
+        .search-results {
+            position: absolute; top: 100%; left: 0; right: 0;
+            background: #1a1a2e; border: 1px solid rgba(255,0,110,0.4);
+            border-radius: 0 0 10px 10px; max-height: 200px; overflow-y: auto;
+            z-index: 10; display: none;
+        }
+        .search-result-item {
+            display: flex; align-items: center; gap: 10px;
+            padding: 10px 14px; cursor: pointer; transition: background 0.2s;
+        }
+        .search-result-item:hover { background: rgba(255,0,110,0.2); }
+        .search-result-item img { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; }
+
+        .empty-state {
+            text-align: center; padding: 60px 20px; color: #666;
+            border: 2px dashed rgba(255,255,255,0.1); border-radius: 20px;
+        }
+        .flash-msg { padding: 10px 20px; border-radius: 10px; margin: 10px 0; text-align: center; }
+        .flash-msg.error { background: rgba(255,0,0,0.15); border: 1px solid rgba(255,0,0,0.4); color: #ff4444; }
+        .flash-msg.success { background: rgba(0,255,0,0.15); border: 1px solid rgba(0,255,0,0.4); color: #44ff44; }
+
+        .enter-class-btn {
+            display: inline-block; margin-top: 10px; padding: 8px 20px;
+            background: linear-gradient(45deg, #ff006e, #ff4da6);
+            color: white; text-decoration: none; border-radius: 10px; font-weight: bold;
+        }
+
+        @media (max-width: 768px) {
+            .page-title { font-size: 1.4em; }
+            .tab { font-size: 0.95em; padding: 12px 15px; }
+            .form-grid { grid-template-columns: 1fr; }
+            .groups-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <canvas class="particles" id="particleCanvas"></canvas>
+    <div class="container">
+        <div class="main-header">
+            <a href="{{ url_for('home') }}" class="back-btn">⬅ بازگشت</a>
+            <h1 class="page-title">📚 مدیریت کلاس‌ها</h1>
+            <div></div>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="flash-msg {{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="tabs">
+            <div class="tab active" data-tab="status" onclick="switchClassTab('status')">📊 وضعیت کلاس‌ها</div>
+            <div class="tab" data-tab="myclass" onclick="switchClassTab('myclass')">🎓 کلاس من</div>
+        </div>
+
+        <!-- تب: وضعیت کلاس‌ها -->
+        <div class="tab-content active" id="tab-status">
+            {% if current_user.is_admin %}
+            <div class="admin-section">
+                <h3>➕ افزودن کلاس جدید</h3>
+                <form method="POST" action="{{ url_for('api_classes_add') }}">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>📚 نام کلاس</label>
+                            <input type="text" name="name" placeholder="مثلاً: فارماکولوژی" required>
+                        </div>
+                        <div class="form-group">
+                            <label>👨‍🏫 نام استاد</label>
+                            <input type="text" name="professor" placeholder="مثلاً: دکتر محمدی" required>
+                        </div>
+                        <div class="form-group">
+                            <label>📅 تاریخ برگزاری (شمسی)</label>
+                            <input type="text" name="date_persian" placeholder="مثلاً: ۱۴۰۳/۰۷/۱۵" required>
+                        </div>
+                        <div class="form-group">
+                            <label>⏰ ساعت برگزاری</label>
+                            <input type="text" name="time_range" placeholder="مثلاً: ۸ تا ۱۰ صبح" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-submit">➕ افزودن کلاس</button>
+                </form>
+            </div>
+            {% endif %}
+
+            <table class="classes-table" id="classesTable">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>نام کلاس</th>
+                        <th>استاد</th>
+                        <th>تاریخ (شمسی)</th>
+                        <th>ساعت</th>
+                        <th>وضعیت</th>
+                        {% if current_user.is_admin %}<th>عملیات</th>{% endif %}
+                    </tr>
+                </thead>
+                <tbody id="classesTableBody">
+                    <tr><td colspan="{% if current_user.is_admin %}7{% else %}6{% endif %}" style="text-align:center;color:#888;">در حال بارگذاری...</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- تب: کلاس من -->
+        <div class="tab-content" id="tab-myclass">
+            {% if current_user.is_admin %}
+            <div class="admin-section">
+                <h3>➕ ساخت گروه کلاسی جدید</h3>
+                <form method="POST" action="{{ url_for('api_class_groups_add') }}">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>📚 نام گروه</label>
+                            <input type="text" name="name" placeholder="مثلاً: هوشبری ورودی ۱۴۰۳" required>
+                        </div>
+                        <div class="form-group">
+                            <label>📅 اطلاعات تکمیلی</label>
+                            <input type="text" name="entry_info" placeholder="مثلاً: مهر ۱۴۰۳">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-submit">➕ ساخت گروه</button>
+                </form>
+            </div>
+            {% endif %}
+
+            <div class="groups-grid" id="groupsGrid">
+                <div style="text-align:center;color:#888;grid-column:1/-1;">در حال بارگذاری...</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('particleCanvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+        const particles = [];
+        for (let i = 0; i < 50; i++) particles.push({ x: Math.random()*canvas.width, y: Math.random()*canvas.height, radius: Math.random()*3, speedX: (Math.random()-0.5)*0.5, speedY: (Math.random()-0.5)*0.5 });
+        function animate() {
+            ctx.clearRect(0,0,canvas.width,canvas.height);
+            particles.forEach(p => {
+                ctx.beginPath(); ctx.arc(p.x,p.y,p.radius,0,Math.PI*2);
+                ctx.fillStyle = `rgba(255,0,110,0.3)`; ctx.fill();
+                p.x += p.speedX; p.y += p.speedY;
+                if (p.x<0 || p.x>canvas.width) p.speedX *= -1;
+                if (p.y<0 || p.y>canvas.height) p.speedY *= -1;
+            });
+            requestAnimationFrame(animate);
+        }
+        animate();
+        window.addEventListener('resize', () => { canvas.width = window.innerWidth; canvas.height = window.innerHeight; });
+
+        function switchClassTab(tab) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            document.querySelector(`[data-tab="${tab}"]`).classList.add('active');
+            document.getElementById(`tab-${tab}`).classList.add('active');
+
+            if (tab === 'status') loadClasses();
+            if (tab === 'myclass') loadClassGroups();
+        }
+
+        // ===== وضعیت کلاس‌ها =====
+        async function loadClasses() {
+            try {
+                const resp = await fetch('/api/classes');
+                const classes = await resp.json();
+                const tbody = document.getElementById('classesTableBody');
+                if (classes.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#888;">هیچ کلاسی ثبت نشده است.</td></tr>';
+                    return;
+                }
+                let html = '';
+                classes.forEach((cls, index) => {
+                    html += `
+                        <tr>
+                            <td>${index + 1}</td>
+                            <td>${cls.name}</td>
+                            <td>${cls.professor}</td>
+                            <td>${cls.date_persian}</td>
+                            <td>${cls.time_range}</td>
+                            <td><span class="status-badge ${cls.status === 'active' ? 'status-active' : 'status-cancelled'}">${cls.status === 'active' ? 'فعال' : 'لغو شده'}</span></td>
+                            ${'{{ current_user.is_admin }}' === 'True' ? `
+                            <td>
+                                <form method="POST" action="/api/classes/delete/${cls.id}" style="display:inline;">
+                                    <button type="submit" class="btn-delete" onclick="return confirm('کلاس ${cls.name} حذف شود؟')">🗑</button>
+                                </form>
+                            </td>` : ''}
+                        </tr>
+                    `;
+                });
+                tbody.innerHTML = html;
+            } catch(e) {
+                document.getElementById('classesTableBody').innerHTML = '<tr><td colspan="7" style="text-align:center;color:#ff4444;">خطا در بارگذاری کلاس‌ها</td></tr>';
+            }
+        }
+
+        // ===== گروه‌های کلاسی =====
+        async function loadClassGroups() {
+            try {
+                const resp = await fetch('/api/class_groups');
+                const groups = await resp.json();
+                const grid = document.getElementById('groupsGrid');
+
+                if (groups.length === 0) {
+                    grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1;"><h3>{% if current_user.is_admin %}هیچ گروهی ساخته نشده است{% else %}شما در هیچ گروهی عضو نیستید{% endif %}</h3></div>';
+                    return;
+                }
+
+                let html = '';
+                for (const group of groups) {
+                    const membersResp = await fetch(`/api/class_groups/${group.id}/members`);
+                    const members = await membersResp.json();
+                    const reps = group.representatives || [];
+
+                    let membersHtml = '';
+                    members.forEach(member => {
+                        const isRep = reps.includes(member.username);
+                        membersHtml += `
+                            <span class="member-tag">
+                                <img src="/static/uploads/${member.profile_pic || ''}" onerror="this.src='https://via.placeholder.com/22/8338ec/ffffff?text=${member.username[0].toUpperCase()}']">
+                                ${member.full_name || member.username}
+                                ${'{{ current_user.is_admin }}' === 'True' ? `
+                                    <span class="rep-star" onclick="toggleRep(${group.id}, '${member.username}', ${isRep})" title="${isRep ? 'حذف نماینده' : 'افزودن نماینده'}">${isRep ? '⭐' : '☆'}</span>
+                                    <span class="remove-member" onclick="removeMember(${group.id}, '${member.username}')">✕</span>
+                                ` : ''}
+                                ${!('{{ current_user.is_admin }}' === 'True') && isRep ? '⭐' : ''}
+                            </span>
+                        `;
+                    });
+
+                    html += `
+                        <div class="group-card">
+                            <h3>${group.name}</h3>
+                            <div class="entry-info">${group.entry_info || ''}</div>
+                            <div><strong>${members.length}</strong> عضو</div>
+                            <div class="members-list">${membersHtml || '<span style="color:#888;">بدون عضو</span>'}</div>
+                            ${'{{ current_user.is_admin }}' === 'True' ? `
+                            <div class="search-wrapper" style="margin-top:12px;">
+                                <input type="text" placeholder="🔍 افزودن عضو..." oninput="searchMembers(this, ${group.id})" autocomplete="off">
+                                <div class="search-results" style="display:none;"></div>
+                            </div>
+                            <form method="POST" action="/api/class_groups/delete/${group.id}" style="margin-top:10px;">
+                                <button type="submit" class="btn-delete" onclick="return confirm('گروه ${group.name} حذف شود؟')">🗑 حذف گروه</button>
+                            </form>
+                            ` : ''}
+                            <a href="/class_group/${group.id}" class="enter-class-btn">ورود به کلاس</a>
+                        </div>
+                    `;
+                }
+                grid.innerHTML = html;
+            } catch(e) {
+                document.getElementById('groupsGrid').innerHTML = '<div class="empty-state" style="grid-column:1/-1;color:#ff4444;">خطا در بارگذاری گروه‌ها</div>';
+            }
+        }
+
+        // ---------- عملیات ادمین ----------
+        async function toggleRep(groupId, username, isCurrentlyRep) {
+            const action = isCurrentlyRep ? 'remove_rep' : 'set_rep';
+            const formData = new FormData();
+            formData.append('username', username);
+            const resp = await fetch(`/api/class_groups/${groupId}/${action}`, { method: 'POST', body: formData });
+            const data = await resp.json();
+            if (data.success) {
+                loadClassGroups();
+            } else {
+                alert('❌ ' + (data.error || 'خطا'));
+            }
+        }
+
+        async function removeMember(groupId, username) {
+            if (!confirm(`حذف ${username} از گروه؟`)) return;
+            const resp = await fetch(`/api/class_groups/${groupId}/remove_member/${username}`, { method: 'POST' });
+            const data = await resp.json();
+            if (data.success) {
+                loadClassGroups();
+            } else {
+                alert('❌ ' + (data.error || 'خطا'));
+            }
+        }
+
+        let searchTimeout;
+        async function searchMembers(input, groupId) {
+            clearTimeout(searchTimeout);
+            const resultsDiv = input.nextElementSibling;
+            const query = input.value.trim();
+            if (query.length < 2) {
+                resultsDiv.style.display = 'none';
+                return;
+            }
+            searchTimeout = setTimeout(async () => {
+                const resp = await fetch(`/api/search_users?q=${encodeURIComponent(query)}`);
+                const users = await resp.json();
+                let html = '';
+                users.forEach(user => {
+                    html += `<div class="search-result-item" onclick="addMember(${groupId}, '${user.username}'); input.value=''; resultsDiv.style.display='none';">
+                        <img src="/static/uploads/${user.profile_pic || ''}" onerror="this.src='https://via.placeholder.com/28/8338ec/ffffff?text=${user.username[0].toUpperCase()}']">
+                        <span>${user.username}</span>
+                    </div>`;
+                });
+                resultsDiv.innerHTML = html;
+                resultsDiv.style.display = users.length ? 'block' : 'none';
+            }, 300);
+        }
+
+        async function addMember(groupId, username) {
+            const formData = new FormData();
+            formData.append('username', username);
+            const resp = await fetch(`/api/class_groups/${groupId}/add_member`, { method: 'POST', body: formData });
+            const data = await resp.json();
+            if (data.success) {
+                loadClassGroups();
+            } else {
+                alert('❌ ' + (data.error || 'خطا'));
+            }
+        }
+
+        // لود اولیه
+        loadClasses();
+    </script>
+</body>
+</html>

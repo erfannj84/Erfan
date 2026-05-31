@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ثبت‌نام | Fums Dorm</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;700;900&display=swap');
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a0020 50%, #000010 100%);
+            font-family: 'Vazirmatn', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            padding: 20px;
+        }
+
+        .register-box {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(131, 56, 236, 0.3);
+            border-radius: 20px;
+            padding: 40px;
+            width: 90%;
+            max-width: 450px;
+            box-shadow: 0 8px 32px rgba(131, 56, 236, 0.2);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            background: linear-gradient(45deg, #ff006e, #8338ec, #3a86ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-size: 2em;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #b8b8b8;
+            font-size: 0.9em;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(131, 56, 236, 0.3);
+            border-radius: 10px;
+            color: white;
+            font-size: 16px;
+            font-family: 'Vazirmatn', sans-serif;
+            transition: all 0.3s ease;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #ff006e;
+            box-shadow: 0 0 20px rgba(255, 0, 110, 0.3);
+        }
+
+        .input-group input::placeholder {
+            color: #555;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(45deg, #8338ec, #ff006e);
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+            font-family: 'Vazirmatn', sans-serif;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(255, 0, 110, 0.4);
+        }
+
+        .link {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .link a {
+            color: #8338ec;
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .link a:hover {
+            color: #ff006e;
+        }
+
+        .flash {
+            padding: 10px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 0.9em;
+        }
+
+        .flash.error {
+            background: rgba(255, 0, 0, 0.2);
+            border: 1px solid rgba(255, 0, 0, 0.5);
+            color: #ff4444;
+        }
+
+        .flash.success {
+            background: rgba(0, 255, 0, 0.2);
+            border: 1px solid rgba(0, 255, 0, 0.5);
+            color: #44ff44;
+        }
+
+        .optional {
+            color: #666;
+            font-size: 0.8em;
+            font-weight: normal;
+        }
+
+        .required {
+            color: #ff006e;
+        }
+    </style>
+</head>
+<body>
+    <div class="register-box">
+        <h1>✨ ثبت‌نام</h1>
+        
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="flash {{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <form method="POST">
+            <div class="input-group">
+                <label>👤 نام کاربری <span class="required">*</span></label>
+                <input type="text" name="username" required placeholder="یک نام کاربری انتخاب کن">
+            </div>
+
+            <div class="input-group">
+                <label>🔒 رمز عبور <span class="required">*</span></label>
+                <input type="password" name="password" required placeholder="یک رمز عبور قوی انتخاب کن">
+            </div>
+
+            <div class="input-group">
+                <label>📱 شماره تلفن <span class="required">*</span></label>
+                <input type="text" name="phone" required placeholder="مثلاً: 09123456789">
+            </div>
+
+            <div class="input-group">
+                <label>📝 نام و نام خانوادگی <span class="optional">(اختیاری)</span></label>
+                <input type="text" name="full_name" placeholder="مثلاً: علی محمدی">
+            </div>
+
+            <div class="input-group">
+                <label>🎓 رشته / شغل <span class="optional">(اختیاری)</span></label>
+                <input type="text" name="field_of_study" placeholder="مثلاً: پزشکی - ترم ۴">
+            </div>
+
+            <button type="submit" class="btn">🎯 ثبت‌نام</button>
+        </form>
+        
+        <div class="link">
+            <p>حساب داری؟ <a href="{{ url_for('login') }}">وارد شو</a></p>
+        </div>
+    </div>
+</body>
+</html>

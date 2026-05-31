@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>پنل ادمین | Fums Dorm</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;700;900&display=swap');
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: linear-gradient(135deg, #0a0a0a 0%, #1a0020 50%, #000010 100%); font-family: 'Vazirmatn', sans-serif; min-height: 100vh; color: white; }
+        .particles { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+        .container { position: relative; z-index: 1; max-width: 1400px; margin: 0 auto; padding: 20px; }
+        .header { display: flex; justify-content: space-between; align-items: center; padding: 20px 0; flex-wrap: wrap; gap: 15px; border-bottom: 1px solid rgba(131,56,236,0.3); margin-bottom: 30px; }
+        .logo { font-size: 1.8em; font-weight: 900; background: linear-gradient(45deg, #ff006e, #8338ec); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .nav-btns { display: flex; gap: 10px; flex-wrap: wrap; }
+        .btn { padding: 10px 20px; border-radius: 10px; text-decoration: none; color: white; font-size: 0.9em; transition: all 0.3s; border: 1px solid transparent; font-family: 'Vazirmatn', sans-serif; cursor: pointer; background: transparent; }
+        .btn-home { background: rgba(131,56,236,0.2); border-color: rgba(131,56,236,0.5); }
+        .btn-home:hover { background: rgba(131,56,236,0.4); }
+        .btn-logout { background: rgba(255,0,0,0.2); border-color: rgba(255,0,0,0.5); }
+        .btn-logout:hover { background: rgba(255,0,0,0.4); }
+        .btn-problems { background: rgba(255,165,0,0.2); border-color: rgba(255,165,0,0.5); color: #ffa500; }
+        .btn-problems:hover { background: rgba(255,165,0,0.4); }
+        .btn-super { background: rgba(255,165,0,0.3); border-color: #ffa500; color: #ffa500; }
+        .btn-super:hover { background: rgba(255,165,0,0.5); }
+        .badge-count { background: #ff4444; color: white; border-radius: 50%; padding: 2px 7px; font-size: 0.75em; margin-right: 5px; }
+        .flash { padding: 12px 20px; border-radius: 10px; margin-bottom: 20px; text-align: center; }
+        .flash.success { background: rgba(0,255,0,0.15); border: 1px solid rgba(0,255,0,0.4); color: #44ff44; }
+        .flash.error { background: rgba(255,0,0,0.15); border: 1px solid rgba(255,0,0,0.4); color: #ff4444; }
+        .tabs { display: flex; gap: 5px; margin-bottom: 25px; flex-wrap: wrap; }
+        .tab-btn { padding: 10px 25px; background: rgba(255,255,255,0.03); border: 1px solid rgba(131,56,236,0.2); border-radius: 10px 10px 0 0; color: #888; cursor: pointer; font-family: 'Vazirmatn', sans-serif; font-size: 0.9em; transition: all 0.3s; }
+        .tab-btn.active { background: rgba(131,56,236,0.2); color: white; border-color: rgba(131,56,236,0.5); box-shadow: 0 0 15px rgba(131,56,236,0.2); }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .search-box { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+        .search-input { flex: 1; min-width: 200px; padding: 12px 20px; background: rgba(255,255,255,0.04); border: 2px solid rgba(131,56,236,0.25); border-radius: 12px; color: white; font-size: 0.95em; font-family: 'Vazirmatn', sans-serif; }
+        .search-input:focus { outline: none; border-color: #ff006e; }
+        .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 15px; margin-bottom: 25px; }
+        .stat-card { background: rgba(255,255,255,0.03); backdrop-filter: blur(10px); border: 1px solid rgba(131,56,236,0.2); border-radius: 15px; padding: 18px; text-align: center; }
+        .stat-number { font-size: 2em; font-weight: 900; background: linear-gradient(45deg, #ff006e, #8338ec); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .stat-label { color: #888; margin-top: 5px; font-size: 0.85em; }
+        .table-wrapper { overflow-x: auto; border-radius: 15px; border: 1px solid rgba(131,56,236,0.2); }
+        .user-table, .movie-table, .online-table { width: 100%; border-collapse: collapse; background: rgba(255,255,255,0.02); backdrop-filter: blur(10px); font-size: 0.85em; min-width: 800px; }
+        .movie-table, .online-table { min-width: 600px; }
+        .user-table th, .movie-table th, .online-table th { background: rgba(131,56,236,0.15); padding: 12px 10px; text-align: right; font-weight: 700; color: #b8b8b8; }
+        .user-table td, .movie-table td, .online-table td { padding: 10px; border-top: 1px solid rgba(131,56,236,0.1); }
+        .user-table tr:hover td, .movie-table tr:hover td, .online-table tr:hover td { background: rgba(131,56,236,0.05); }
+        .badge { padding: 4px 10px; border-radius: 20px; font-size: 0.75em; font-weight: 700; white-space: nowrap; }
+        .badge-admin { background: rgba(255,0,110,0.2); color: #ff006e; border: 1px solid rgba(255,0,110,0.4); }
+        .badge-approved { background: rgba(0,255,0,0.15); color: #44ff44; border: 1px solid rgba(0,255,0,0.4); }
+        .badge-pending { background: rgba(255,165,0,0.15); color: #ffa500; border: 1px solid rgba(255,165,0,0.4); }
+        .badge-online { background: rgba(0,255,0,0.2); color: #44ff44; border: 1px solid rgba(0,255,0,0.4); }
+        .badge-offline { background: rgba(255,0,0,0.15); color: #ff4444; border: 1px solid rgba(255,0,0,0.4); }
+        .action-btns { display: flex; gap: 4px; flex-wrap: wrap; }
+        .btn-sm { padding: 5px 9px; border-radius: 6px; text-decoration: none; font-size: 0.72em; transition: all 0.3s; white-space: nowrap; border: 1px solid transparent; font-family: 'Vazirmatn', sans-serif; cursor: pointer; background: transparent; color: white; }
+        .btn-approve { background: rgba(0,255,0,0.15); color: #44ff44; border-color: rgba(0,255,0,0.4); }
+        .btn-reject { background: rgba(255,165,0,0.15); color: #ffa500; border-color: rgba(255,165,0,0.4); }
+        .btn-delete { background: rgba(255,0,0,0.15); color: #ff4444; border-color: rgba(255,0,0,0.4); }
+        .btn-admin { background: rgba(255,0,110,0.2); color: #ff006e; border-color: rgba(255,0,110,0.4); }
+        .btn-remove-admin { background: rgba(131,56,236,0.2); color: #8338ec; border-color: rgba(131,56,236,0.4); }
+        .btn-play { background: rgba(131,56,236,0.2); color: #8338ec; border-color: rgba(131,56,236,0.4); }
+        .password-reset { display: flex; gap: 4px; align-items: center; }
+        .password-reset input { width: 100px; padding: 4px 8px; background: rgba(255,255,255,0.05); border: 1px solid rgba(131,56,236,0.3); border-radius: 6px; color: white; font-size: 0.75em; font-family: 'Vazirmatn', sans-serif; }
+        .btn-reset { padding: 4px 8px; background: rgba(131,56,236,0.2); color: #8338ec; border: 1px solid rgba(131,56,236,0.4); border-radius: 6px; font-size: 0.7em; cursor: pointer; font-family: 'Vazirmatn', sans-serif; }
+        .no-result { text-align: center; padding: 40px; color: #666; font-size: 1.1em; }
+        .online-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-left: 5px; }
+        .online-dot.online { background: #44ff44; box-shadow: 0 0 10px rgba(68,255,68,0.5); }
+        .online-dot.offline { background: #ff4444; }
+        @media (max-width: 768px) {
+            .user-table, .movie-table, .online-table { font-size: 0.7em; }
+            .user-table th, .user-table td, .movie-table th, .movie-table td, .online-table th, .online-table td { padding: 6px 4px; }
+            .action-btns { flex-direction: column; }
+            .password-reset { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+    <canvas class="particles" id="particleCanvas"></canvas>
+    <div class="container">
+        <div class="header">
+            <div class="logo">🛡 پنل ادمین | Fums Dorm</div>
+            <div class="nav-btns">
+                <a href="{{ url_for('home') }}" class="btn btn-home">🏠 سایت اصلی</a>
+                <a href="{{ url_for('settings') }}" class="btn btn-home">⚙️ تنظیمات</a>
+                <a href="{{ url_for('admin_problems') }}" class="btn btn-problems">
+                    ⚠️ مشکلات کاربران
+                    {% if pending_problems_count > 0 %}
+                    <span class="badge-count">{{ pending_problems_count }}</span>
+                    {% endif %}
+                </a>
+                {% if current_user.username == 'erfannajafi' %}
+                <a href="{{ url_for('admin_super') }}" class="btn btn-super">☢️ کاربران ویژه</a>
+                {% endif %}
+                <a href="{{ url_for('logout') }}" class="btn btn-logout">🚪 خروج</a>
+            </div>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="flash {{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('users')">👥 کاربران</button>
+            <button class="tab-btn" onclick="switchTab('movies')">🎬 فیلم‌ها</button>
+            <button class="tab-btn" onclick="switchTab('online')">🟢 وضعیت آنلاین</button>
+        </div>
+
+        <!-- تب کاربران -->
+        <div class="tab-content active" id="tab-users">
+            <div class="stats">
+                <div class="stat-card">
+                    <div class="stat-number" id="totalUsers">{{ users|length }}</div>
+                    <div class="stat-label">کل کاربران</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">{{ users|selectattr('approved', 'true')|list|length }}</div>
+                    <div class="stat-label">تایید شده</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">{{ users|selectattr('is_admin', 'true')|list|length }}</div>
+                    <div class="stat-label">ادمین‌ها</div>
+                </div>
+            </div>
+
+            <div class="search-box">
+                <input type="text" class="search-input" id="userSearch" placeholder="🔍 جستجوی کاربر..." oninput="searchUsers()">
+            </div>
+
+            <div class="table-wrapper">
+                <table class="user-table" id="userTable">
+                    <thead>
+                        <tr>
+                            <th>#</th><th>نام کاربری</th><th>تلفن</th><th>نقش</th><th>وضعیت</th><th>رمز عبور</th><th>عملیات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for user in users %}
+                        <tr data-search="{{ user.username }} {{ user.phone }}">
+                            <td>{{ loop.index }}</td>
+                            <td>{{ user.username }}</td>
+                            <td>{{ user.phone or '-' }}</td>
+                            <td>{% if user.is_admin %}<span class="badge badge-admin">👑 ادمین</span>{% else %}<span style="color:#888;">کاربر</span>{% endif %}</td>
+                            <td>
+                                {% if user.is_admin and user.username == 'erfannajafi' %}<span class="badge badge-admin">🔒 مدیر اصلی</span>
+                                {% elif user.approved or user.is_super %}<span class="badge badge-approved">✅ تایید شده</span>
+                                {% else %}<span class="badge badge-pending">⏳ در انتظار</span>{% endif %}
+                            </td>
+                            <td>
+                                {% if user.username != 'erfannajafi' %}
+                                <form class="password-reset" method="POST" action="{{ url_for('reset_password', username=user.username) }}">
+                                    <input type="text" name="new_password" placeholder="رمز جدید" required>
+                                    <button type="submit" class="btn-reset">🔐</button>
+                                </form>
+                                {% else %}<span style="color:#ff006e;">غیرقابل تغییر</span>{% endif %}
+                            </td>
+                            <td>
+                                {% if user.username != 'erfannajafi' %}
+                                <div class="action-btns">
+                                    {% if not user.is_admin %}
+                                    <a href="{{ url_for('approve_user', username=user.username) }}" class="btn-sm btn-approve">✅</a>
+                                    <a href="{{ url_for('reject_user', username=user.username) }}" class="btn-sm btn-reject">⏳</a>
+                                    <a href="{{ url_for('make_admin', username=user.username) }}" class="btn-sm btn-admin">👑</a>
+                                    {% else %}
+                                    <a href="{{ url_for('remove_admin', username=user.username) }}" class="btn-sm btn-remove-admin">⬇</a>
+                                    {% endif %}
+                                    <a href="{{ url_for('delete_user', username=user.username) }}" class="btn-sm btn-delete" onclick="return confirm('مطمئنی؟')">🗑</a>
+                                </div>
+                                {% else %}<span style="color:#ff006e;">غیرقابل تغییر</span>{% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <div class="no-result" id="noUserResult" style="display:none;">😕 کاربری پیدا نشد!</div>
+        </div>
+
+        <!-- تب فیلم‌ها -->
+        <div class="tab-content" id="tab-movies">
+            <div class="stats">
+                <div class="stat-card">
+                    <div class="stat-number" id="totalMovies">{{ movies|length }}</div>
+                    <div class="stat-label">کل فیلم‌ها</div>
+                </div>
+            </div>
+
+            <div class="search-box">
+                <input type="text" class="search-input" id="movieSearch" placeholder="🔍 جستجوی فیلم..." oninput="searchMovies()">
+            </div>
+
+            <div class="table-wrapper">
+                <table class="movie-table" id="movieTable">
+                    <thead>
+                        <tr>
+                            <th>#</th><th>نام فیلم</th><th>آپلودکننده</th><th>عملیات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for movie in movies %}
+                        <tr data-search="{{ movie.original_name }} {{ movie.uploader_id }}">
+                            <td>{{ loop.index }}</td>
+                            <td>{{ movie.original_name }}</td>
+                            <td>{{ movie.uploader_id }}</td>
+                            <td>
+                                <div class="action-btns">
+                                    <a href="{{ url_for('play', uploader_id=movie.uploader_id, filename=movie.filename) }}" class="btn-sm btn-play" target="_blank">▶ پخش</a>
+                                    <a href="{{ url_for('delete_movie', movie_id=movie.id) }}" class="btn-sm btn-delete" onclick="return confirm('مطمئنی؟')">🗑 حذف</a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <div class="no-result" id="noMovieResult" style="display:none;">😕 فیلمی پیدا نشد!</div>
+        </div>
+
+        <!-- تب وضعیت آنلاین -->
+        <div class="tab-content" id="tab-online">
+            <div class="stats">
+                <div class="stat-card">
+                    <div class="stat-number" id="onlineCount">0</div>
+                    <div class="stat-label">آنلاین</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="offlineCount">0</div>
+                    <div class="stat-label">آفلاین</div>
+                </div>
+            </div>
+
+            <div class="table-wrapper">
+                <table class="online-table" id="onlineTable">
+                    <thead>
+                        <tr>
+                            <th>وضعیت</th><th>نام کاربری</th><th>نام کامل</th><th>بخش فعلی</th><th>آخرین فعالیت</th>
+                        </tr>
+                    </thead>
+                    <tbody id="onlineTableBody">
+                        <tr><td colspan="5" style="text-align:center;color:#888;">در حال بارگذاری...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('particleCanvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+        const particles = [];
+        for (let i = 0; i < 50; i++) particles.push({ x: Math.random()*canvas.width, y: Math.random()*canvas.height, radius: Math.random()*3, speedX: (Math.random()-0.5)*0.5, speedY: (Math.random()-0.5)*0.5 });
+        function animate() {
+            ctx.clearRect(0,0,canvas.width,canvas.height);
+            particles.forEach(p => {
+                ctx.beginPath(); ctx.arc(p.x,p.y,p.radius,0,Math.PI*2);
+                ctx.fillStyle = `rgba(131,56,236,0.5)`; ctx.fill();
+                p.x += p.speedX; p.y += p.speedY;
+                if (p.x<0 || p.x>canvas.width) p.speedX *= -1;
+                if (p.y<0 || p.y>canvas.height) p.speedY *= -1;
+            });
+            requestAnimationFrame(animate);
+        }
+        animate();
+        window.addEventListener('resize', () => { canvas.width = window.innerWidth; canvas.height = window.innerHeight; });
+
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            const tabs = ['users', 'movies', 'online'];
+            const index = tabs.indexOf(tab);
+            if (index >= 0) {
+                document.querySelectorAll('.tab-btn')[index].classList.add('active');
+                document.getElementById(`tab-${tab}`).classList.add('active');
+            }
+            if (tab === 'online') loadOnlineStatus();
+        }
+
+        async function loadOnlineStatus() {
+            try {
+                const resp = await fetch('/api/online_status');
+                const data = await resp.json();
+                const tbody = document.getElementById('onlineTableBody');
+                let onlineCount = 0, offlineCount = 0, html = '';
+                data.forEach(user => {
+                    if (user.is_online) onlineCount++; else offlineCount++;
+                    html += `
+                        <tr>
+                            <td>
+                                <span class="online-dot ${user.is_online ? 'online' : 'offline'}"></span>
+                                <span class="badge ${user.is_online ? 'badge-online' : 'badge-offline'}">${user.is_online ? 'آنلاین' : 'آفلاین'}</span>
+                            </td>
+                            <td>${user.username} ${user.is_admin ? '👑' : ''}</td>
+                            <td>${user.full_name || '-'}</td>
+                            <td>${user.current_page || 'نامشخص'}</td>
+                            <td title="${user.last_seen}">${user.last_seen_fa || 'نامشخص'}</td>
+                        </tr>`;
+                });
+                tbody.innerHTML = html || '<tr><td colspan="5" style="text-align:center;color:#888;">هیچ کاربری یافت نشد</td></tr>';
+                document.getElementById('onlineCount').textContent = onlineCount;
+                document.getElementById('offlineCount').textContent = offlineCount;
+            } catch(e) {
+                document.getElementById('onlineTableBody').innerHTML = '<tr><td colspan="5" style="text-align:center;color:#ff4444;">خطا در بارگذاری</td></tr>';
+            }
+        }
+
+        setInterval(() => {
+            if (document.getElementById('tab-online')?.classList.contains('active')) loadOnlineStatus();
+        }, 30000);
+
+        function searchUsers() {
+            const filter = document.getElementById('userSearch').value.toLowerCase();
+            const rows = document.querySelectorAll('#userTable tbody tr');
+            let found = false;
+            rows.forEach(row => {
+                const text = row.getAttribute('data-search').toLowerCase();
+                row.style.display = text.includes(filter) ? '' : 'none';
+                if (text.includes(filter)) found = true;
+            });
+            document.getElementById('noUserResult').style.display = found ? 'none' : 'block';
+            document.getElementById('totalUsers').textContent = document.querySelectorAll('#userTable tbody tr:not([style*="display: none"])').length;
+        }
+
+        function searchMovies() {
+            const filter = document.getElementById('movieSearch').value.toLowerCase();
+            const rows = document.querySelectorAll('#movieTable tbody tr');
+            let found = false;
+            rows.forEach(row => {
+                const text = row.getAttribute('data-search').toLowerCase();
+                row.style.display = text.includes(filter) ? '' : 'none';
+                if (text.includes(filter)) found = true;
+            });
+            document.getElementById('noMovieResult').style.display = found ? 'none' : 'block';
+            document.getElementById('totalMovies').textContent = document.querySelectorAll('#movieTable tbody tr:not([style*="display: none"])').length;
+        }
+    </script>
+</body>
+</html>

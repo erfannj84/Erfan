@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>آپلود | Fums Dorm</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;700;900&display=swap');
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a0020 50%, #000010 100%);
+            font-family: 'Vazirmatn', sans-serif;
+            min-height: 100vh; color: white; display: flex; justify-content: center; align-items: center; padding: 20px;
+        }
+        .particles { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+        .upload-box {
+            position: relative; z-index: 1; background: rgba(255,255,255,0.03); backdrop-filter: blur(25px);
+            border: 1px solid rgba(131,56,236,0.3); border-radius: 24px; padding: 45px 35px;
+            width: 90%; max-width: 520px; box-shadow: 0 20px 60px rgba(131,56,236,0.15);
+        }
+        .header-area { text-align: center; margin-bottom: 35px; }
+        .header-area .icon { font-size: 3.5em; margin-bottom: 10px; animation: float 3s ease-in-out infinite; }
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+        h1 { font-size: 2em; font-weight: 900; background: linear-gradient(45deg, #ff006e, #8338ec); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 5px; }
+        .subtitle { color: #777; font-size: 0.85em; }
+        .input-group { margin-bottom: 20px; }
+        .input-group label { display: block; margin-bottom: 8px; color: #b0b0b0; font-size: 0.9em; font-weight: 500; }
+        .input-group input, .input-group textarea {
+            width: 100%; padding: 13px 16px; background: rgba(255,255,255,0.04);
+            border: 2px solid rgba(131,56,236,0.25); border-radius: 12px; color: white;
+            font-size: 15px; font-family: 'Vazirmatn', sans-serif; transition: all 0.3s ease; resize: vertical;
+        }
+        .input-group input:focus, .input-group textarea:focus { outline: none; border-color: #ff006e; box-shadow: 0 0 20px rgba(255,0,110,0.15); }
+        .file-upload {
+            border: 2px dashed rgba(131,56,236,0.4); border-radius: 16px; padding: 35px 20px;
+            text-align: center; cursor: pointer; transition: all 0.3s ease; margin-bottom: 25px;
+            background: rgba(131,56,236,0.03);
+        }
+        .file-upload:hover { border-color: #ff006e; background: rgba(255,0,110,0.05); box-shadow: 0 0 30px rgba(255,0,110,0.1); }
+        .file-upload.has-file { border-color: #44ff44; background: rgba(0,255,0,0.05); border-style: solid; }
+        .file-upload input { display: none; }
+        .file-upload .upload-icon { font-size: 3em; margin-bottom: 10px; transition: all 0.3s ease; }
+        .file-upload .upload-text { color: #b0b0b0; font-size: 1em; font-weight: 500; word-break: break-all; }
+        .file-upload .upload-hint { color: #666; font-size: 0.8em; margin-top: 6px; }
+        .btn {
+            width: 100%; padding: 14px; background: linear-gradient(45deg, #8338ec, #ff006e);
+            border: none; border-radius: 14px; color: white; font-size: 17px; font-weight: 700;
+            cursor: pointer; font-family: 'Vazirmatn', sans-serif; transition: all 0.3s ease;
+        }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 12px 35px rgba(255,0,110,0.4); }
+        .nav-btns { display: flex; gap: 10px; margin-top: 20px; }
+        .btn-outline { flex: 1; padding: 12px; background: transparent; border: 1px solid rgba(131,56,236,0.3); border-radius: 12px; color: #b0b0b0; text-decoration: none; text-align: center; font-size: 0.9em; }
+        .btn-outline:hover { border-color: #ff006e; color: white; background: rgba(255,0,110,0.08); }
+        .flash { padding: 12px 18px; border-radius: 12px; margin-bottom: 20px; text-align: center; }
+        .flash.error { background: rgba(255,0,0,0.12); border: 1px solid rgba(255,0,0,0.4); color: #ff5555; }
+        .flash.success { background: rgba(0,255,0,0.12); border: 1px solid rgba(0,255,0,0.4); color: #55ff55; }
+    </style>
+</head>
+<body>
+    <canvas class="particles" id="particleCanvas"></canvas>
+    <div class="upload-box">
+        <div class="header-area">
+            <div class="icon">📤</div>
+            <h1>آپلود فایل جدید</h1>
+            <p class="subtitle">فیلم، آهنگ یا هر فایل مجاز</p>
+        </div>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="flash {{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        <form method="POST" enctype="multipart/form-data" id="uploadForm">
+            <div class="input-group">
+                <label>🎬 عنوان</label>
+                <input type="text" name="title" placeholder="یه اسم باحال...">
+            </div>
+            <div class="input-group">
+                <label>💬 کپشن</label>
+                <textarea name="caption" rows="2" placeholder="توضیح..."></textarea>
+            </div>
+            <label class="file-upload" id="fileLabel">
+                <div class="upload-icon" id="uploadIcon">🎥</div>
+                <div class="upload-text" id="fileName">کلیک کن یا فایل رو بکش اینجا</div>
+                <div class="upload-hint">mp4, webm, mkv, mp3, wav, ogg</div>
+                <input type="file" name="movie" accept=".mp4,.webm,.mkv,.mp3,.wav,.ogg,.flac,.aac,.png,.jpg,.jpeg,.gif,.bmp,.webp" required onchange="handleFile(this)">
+            </label>
+            <button type="submit" class="btn" id="submitBtn">🚀 آپلود</button>
+        </form>
+        <div class="nav-btns">
+            <a href="{{ url_for('home') }}" class="btn-outline">🏠 خانه</a>
+            <a href="{{ url_for('settings') }}" class="btn-outline">⚙️ تنظیمات</a>
+        </div>
+    </div>
+
+    <script>
+        // ذرات و آپلود مشابه قبل
+        // ...
+    </script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ list_type }} | {{ user.username }} | Fums Dorm</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;700;900&display=swap');
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a0020 50%, #000010 100%);
+            font-family: 'Vazirmatn', sans-serif;
+            min-height: 100vh; color: white; display: flex; justify-content: center; align-items: center;
+        }
+        .list-box {
+            background: rgba(255,255,255,0.03); backdrop-filter: blur(20px);
+            border: 1px solid rgba(131,56,236,0.3); border-radius: 20px;
+            padding: 40px; width: 90%; max-width: 500px;
+            box-shadow: 0 8px 32px rgba(131,56,236,0.2);
+        }
+        h1 { text-align: center; margin-bottom: 30px; font-size: 1.5em; }
+        .back-btn {
+            display: block; text-align: center; margin-bottom: 20px;
+            color: #8338ec; text-decoration: none; padding: 8px 16px; border-radius: 10px;
+            background: rgba(131,56,236,0.15); border: 1px solid rgba(131,56,236,0.3);
+        }
+        .user-item {
+            display: flex; align-items: center; gap: 12px;
+            padding: 12px; border-radius: 12px; margin-bottom: 8px;
+            background: rgba(255,255,255,0.02); text-decoration: none; color: white;
+            transition: all 0.3s;
+        }
+        .user-item:hover { background: rgba(131,56,236,0.1); }
+        .user-item img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; border: 2px solid rgba(131,56,236,0.4); }
+        .empty { text-align: center; color: #666; padding: 30px; }
+    </style>
+</head>
+<body>
+    <div class="list-box">
+        <a href="{{ url_for('profile', username=user.username) }}" class="back-btn">⬅ بازگشت به پروفایل</a>
+        <h1>{% if list_type == 'followers' %}فالوورهای{% else %}فالوینگ‌های{% endif %} {{ user.username }}</h1>
+        {% if users %}
+            {% for u in users %}
+            <a href="{{ url_for('profile', username=u.username) }}" class="user-item">
+                <img src="{{ url_for('static', filename='uploads/' + u.profile_pic) if u.profile_pic else 'https://via.placeholder.com/40/8338ec/ffffff?text=' + u.username[0].upper() }}" 
+                     onerror="this.src='https://via.placeholder.com/40/8338ec/ffffff?text={{ u.username[0].upper() }}'">
+                <span>{{ u.username }}</span>
+            </a>
+            {% endfor %}
+        {% else %}
+            <div class="empty">😕 هنوز کسی اینجا نیست</div>
+        {% endif %}
+    </div>
+</body>
+</html>

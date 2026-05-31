@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مسیرهای {{ user.username }} | Fums Dorm</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;700;900&display=swap');
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: linear-gradient(135deg, #0a0a0a, #1a0020); font-family: 'Vazirmatn', sans-serif; min-height: 100vh; color: white; }
+        .container { max-width: 700px; margin: 0 auto; padding: 30px 20px; }
+        .back-btn { color: #ffa500; text-decoration: none; padding: 8px 16px; background: rgba(255,165,0,0.2); border-radius: 10px; display: inline-block; margin-bottom: 20px; }
+        h1 { color: #ffa500; margin-bottom: 20px; }
+        .path-list { list-style: none; margin: 20px 0; }
+        .path-list li { display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.05); padding: 12px 15px; border-radius: 10px; margin-bottom: 8px; }
+        .delete-btn { background: #ff4444; color: white; border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; }
+        .add-form { display: flex; gap: 10px; margin-top: 20px; }
+        .add-form input { flex:1; padding: 12px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,165,0,0.3); border-radius: 10px; color: white; }
+        .btn { padding: 12px 20px; background: linear-gradient(45deg, #ff8c00, #ff006e); border: none; border-radius: 10px; color: white; cursor: pointer; font-weight: bold; }
+        .flash { padding: 10px; border-radius: 10px; margin-bottom: 15px; }
+        .flash.success { background: rgba(0,255,0,0.2); color: #44ff44; }
+        .flash.error { background: rgba(255,0,0,0.2); color: #ff4444; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="{{ url_for('admin_super') }}" class="back-btn">⬅ بازگشت</a>
+        <h1>📁 مسیرهای دسترسی {{ user.username }}</h1>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="flash {{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        <ul class="path-list">
+            {% for p in paths %}
+            <li>
+                <span>{{ p }}</span>
+                <form method="POST" action="{{ url_for('admin_super_paths_delete', username=user.username) }}" style="display:inline;">
+                    <input type="hidden" name="path" value="{{ p }}">
+                    <button type="submit" class="delete-btn">حذف</button>
+                </form>
+            </li>
+            {% else %}
+            <li style="justify-content:center; color:#888;">هیچ مسیری تعریف نشده</li>
+            {% endfor %}
+        </ul>
+        <form class="add-form" method="POST" action="{{ url_for('admin_super_paths', username=user.username) }}">
+            <input type="text" name="path" placeholder="مسیر جدید مثلاً D:\Shakhsi\New folder" required>
+            <button type="submit" class="btn">➕ افزودن مسیر</button>
+        </form>
+    </div>
+</body>
+</html>

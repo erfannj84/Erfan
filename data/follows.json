@@ -1,0 +1,26 @@
+[
+  {
+    "follower": "amirhossein",
+    "followed": "erfannajafi"
+  },
+  {
+    "follower": "erfannajafi",
+    "followed": "amirhossein"
+  },
+  {
+    "follower": "erfannajafi",
+    "followed": "nazanin"
+  },
+  {
+    "follower": "erfannajafi",
+    "followed": "اسلام"
+  },
+  {
+    "follower": "اسلام",
+    "followed": "erfannajafi"
+  },
+  {
+    "follower": "erfannajafi",
+    "followed": "yasingholizadeh"
+  }
+]
